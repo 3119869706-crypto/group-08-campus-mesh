@@ -1,0 +1,23 @@
+name: Close auxiliary PRs
+
+on:
+  push:
+    paths:
+      - ".github/workflows/cleanup-aux.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  close:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Close PRs 25 and 26
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh pr close 25 --delete-branch || true
+          gh pr close 26 --delete-branch || true
