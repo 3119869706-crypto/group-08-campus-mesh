@@ -52,7 +52,7 @@ export const signalingRoutes: FastifyPluginAsync = async (app) => {
     }
   }
 
-  function leaveRoom(peer: Peer, notify = true): void {
+  function leaveRoom(peer: Peer, notify = true, destroyRoom = false): void {
     const roomId = peer.roomId
     if (!roomId) return
     const members = roomMembers.get(roomId)
@@ -63,7 +63,11 @@ export const signalingRoutes: FastifyPluginAsync = async (app) => {
     }
     if (!members || members.size === 0) {
       roomMembers.delete(roomId)
-      store.remove(roomId)
+      // 仅主动离开（room:leave）才销毁房间；异常断线（标签睡眠/网络抖动）保留至 TTL，
+      // 以便创建者重连或对方稍后加入，避免“房间不存在”。
+      if (destroyRoom) {
+        store.remove(roomId)
+      }
     }
   }
 
@@ -150,7 +154,7 @@ export const signalingRoutes: FastifyPluginAsync = async (app) => {
         }
 
         case 'room:leave': {
-          leaveRoom(peer)
+          leaveRoom(peer, true, true)
           send(socket, { type: 'room:left' })
           return
         }

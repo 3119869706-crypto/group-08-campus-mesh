@@ -131,4 +131,34 @@ describe('WebSocket signaling', () => {
     const error = await client.waitFor('error')
     expect(error.code).toBe('NOT_IN_ROOM')
   }, 10000)
+
+  it('keeps the room after the creator disconnects so a peer can still join', async () => {
+    const a = await connect()
+    a.send({ type: 'room:create' })
+    const created = await a.waitFor('room:created')
+
+    // 模拟标签睡眠 / 网络抖动导致的异常断开（非 room:leave）
+    a.close()
+    await new Promise((resolve) => setTimeout(resolve, 200))
+
+    const b = await connect()
+    b.send({ type: 'room:join', roomId: created.roomId, passcode: created.passcode })
+    const joined = await b.waitFor('room:joined')
+    expect(joined.roomId).toBe(created.roomId)
+  }, 10000)
+
+  it('destroys the room on explicit room:leave', async () => {
+    const a = await connect()
+    a.send({ type: 'room:create' })
+    const created = await a.waitFor('room:created')
+
+    a.send({ type: 'room:leave' })
+    await a.waitFor('room:left')
+    await new Promise((resolve) => setTimeout(resolve, 150))
+
+    const b = await connect()
+    b.send({ type: 'room:join', roomId: created.roomId, passcode: created.passcode })
+    const error = await b.waitFor('error')
+    expect(error.code).toBe('ROOM_NOT_FOUND')
+  }, 10000)
 })
