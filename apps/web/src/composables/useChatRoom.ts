@@ -1,24 +1,29 @@
-import { computed, ref, shallowRef } from 'vue'
+import { computed, ref, shallowRef, toRaw } from 'vue'
 import type { ChatConnectionKind, IceConfigResponse, SignalMessage } from '@campusmesh/shared'
 import { getIceConfig } from '../api'
 import { SignalingClient, type SignalingStatus } from '../lib/webrtc/signaling-client'
 import { WebRtcChatConnection, type ChatConnection } from '../lib/webrtc/webrtc-connection'
 import { buildSignalUrl } from '../lib/webrtc/protocol'
+import type { ChatMessage, Conversation, ConversationView } from '../lib/chat/chat-types'
+import {
+  getAllConversations,
+  getMessages,
+  putConversation,
+  putMessage
+} from '../lib/chat/db'
+import {
+  pendingMessages,
+  sortConversations,
+  sortMessagesByTs,
+  toConversationView,
+  upsertConversation
+} from '../lib/chat/storage-utils'
 
 /**
- * Issue #11：1v1 私聊房间状态机。
- * 编排 SignalingClient（房间/信令）与 WebRtcChatConnection（DataChannel），
- * 对外暴露房间表单、连接状态、消息列表与发送/离开/重连动作。
- * 完整会话列表与 IndexedDB 持久化在 #12 扩展。
+ * Issue #11 + #12：1v1 私聊房间状态机。
+ * #11：编排 SignalingClient（房间/信令）与 WebRtcChatConnection（DataChannel）。
+ * #12：IndexedDB 消息与会话持久化、会话列表、失败重试、重连后离线消息补发。
  */
-
-export interface ChatRoomMessage {
-  id: string
-  self: boolean
-  text: string
-  ts: number
-  status: 'sending' | 'sent' | 'failed'
-}
 
 export type RoomPhase = 'idle' | 'creating' | 'waiting' | 'joining' | 'connected' | 'error'
 
@@ -36,17 +41,27 @@ export function useChatRoom() {
   const peerId = ref('')
   const connKind = ref<ChatConnectionKind>('connecting')
   const signalingStatus = ref<SignalingStatus>('closed')
-  const messages = ref<ChatRoomMessage[]>([])
+  const messages = ref<ChatMessage[]>([])
   const input = ref('')
   const errorMessage = ref('')
   const iceConfig = ref<IceConfigResponse | null>(null)
 
+  // #12 会话列表与历史查看
+  const conversations = ref<Conversation[]>([])
+  const activeConversationId = ref('')
+  /** 选中历史会话但尚未进入实时房间时为 true（只读历史视图） */
+  const viewingHistory = ref(false)
+
   const signaling = shallowRef<SignalingClient | null>(null)
   const connection = shallowRef<ChatConnection | null>(null)
   let iceServers: IceConfigResponse['iceServers'] = []
+  let onlineHandler: (() => void) | null = null
 
   const inRoom = computed(() => phase.value !== 'idle' && phase.value !== 'error')
   const canSend = computed(() => connKind.value === 'direct' || connKind.value === 'relay')
+  const conversationViews = computed<ConversationView[]>(() =>
+    sortConversations(conversations.value).map(c => toConversationView(c))
+  )
 
   async function loadIceConfig() {
     if (iceConfig.value) return iceConfig.value
@@ -60,22 +75,77 @@ export function useChatRoom() {
     return iceConfig.value
   }
 
+  async function loadConversations() {
+    try {
+      conversations.value = await getAllConversations()
+    } catch {
+      conversations.value = []
+    }
+  }
+
+  async function loadHistory(conversationId: string) {
+    try {
+      const list = await getMessages(conversationId)
+      messages.value = sortMessagesByTs(list)
+    } catch {
+      messages.value = []
+    }
+  }
+
+  async function persistMessage(message: ChatMessage) {
+    try {
+      // IndexedDB 写入走结构化克隆，无法直接克隆 Vue 响应式 Proxy，
+      // 必须先 toRaw 解包并浅拷贝为纯对象，否则自己发送的消息会静默落库失败。
+      const plain: ChatMessage = { ...toRaw(message) }
+      await putMessage(plain)
+    } catch (e) {
+      // IndexedDB 不可用时仅保留内存态，不阻断聊天；保留告警便于排查
+      console.warn('[chat] 消息持久化失败：', e)
+    }
+  }
+
+  async function upsertConv(patch: Partial<Conversation> & { id: string }) {
+    const prev = conversations.value.find(c => c.id === patch.id)
+    const next = upsertConversation(prev, patch)
+    const idx = conversations.value.findIndex(c => c.id === next.id)
+    if (idx >= 0) conversations.value[idx] = next
+    else conversations.value.push(next)
+    try {
+      await putConversation(next)
+    } catch {
+      /* ignore */
+    }
+  }
+
   function handleSignalMessage(msg: SignalMessage) {
     switch (msg.type) {
       case 'hello':
         selfId.value = String(msg.peerId ?? '')
         break
-      case 'room:created':
+      case 'room:created': {
         roomId.value = String(msg.roomId ?? '')
         passcode.value = String(msg.passcode ?? '')
+        activeConversationId.value = roomId.value
+        viewingHistory.value = false
         phase.value = 'waiting'
-        // 回填重连上下文：创建者断线重连后自动 room:join 回同一房间
         signaling.value?.setRejoinContext(roomId.value, passcode.value)
+        void loadHistory(roomId.value)
+        void upsertConv({
+          id: roomId.value,
+          passcode: passcode.value,
+          peerId: '',
+          connection: 'connecting',
+          lastMessage: '房间已创建，等待对方加入'
+        })
         break
+      }
       case 'room:joined': {
         roomId.value = String(msg.roomId ?? roomId.value)
         selfId.value = String(msg.selfId ?? selfId.value)
+        activeConversationId.value = roomId.value
+        viewingHistory.value = false
         const peers = (msg.peers ?? []) as string[]
+        void loadHistory(roomId.value)
         if (peers.length > 0) {
           peerId.value = peers[0]
           phase.value = 'connected'
@@ -84,17 +154,21 @@ export function useChatRoom() {
           // 加入时房间暂无对端，等待 peer-joined
           phase.value = 'waiting'
         }
+        void upsertConv({ id: roomId.value, passcode: passcode.value, peerId: peerId.value, connection: connKind.value })
         break
       }
       case 'room:peer-joined':
         peerId.value = String(msg.peerId ?? '')
         phase.value = 'connected'
+        viewingHistory.value = false
         startConnection(true)
+        void upsertConv({ id: roomId.value, peerId: peerId.value, connection: connKind.value })
         break
       case 'room:peer-left':
         peerId.value = ''
         connKind.value = 'offline'
         errorMessage.value = '对方已离开房间'
+        void upsertConv({ id: roomId.value, peerId: '', connection: 'offline' })
         break
       case 'signal:offer':
         if (connection.value instanceof WebRtcChatConnection && msg.from) {
@@ -133,12 +207,56 @@ export function useChatRoom() {
     })
     conn.onStateChange(kind => {
       connKind.value = kind
+      if (roomId.value) void upsertConv({ id: roomId.value, connection: kind })
+      // 连接恢复后补发失败/未确认消息
+      if ((kind === 'direct' || kind === 'relay') && roomId.value) {
+        void flushPending()
+      }
     })
     conn.onIncoming(text => {
-      messages.value.push({ id: uid(), self: false, text, ts: Date.now(), status: 'sent' })
+      const message: ChatMessage = {
+        id: uid(),
+        conversationId: roomId.value,
+        self: false,
+        text,
+        ts: Date.now(),
+        status: 'sent'
+      }
+      messages.value.push(message)
+      void persistMessage(message)
+      void upsertConv({ id: roomId.value, lastMessage: text, lastActive: message.ts, connection: connKind.value })
     })
     connection.value = conn
     connKind.value = 'connecting'
+  }
+
+  /** 重连恢复后补发该会话内 failed/sending 消息 */
+  async function flushPending() {
+    if (!connection.value || !roomId.value) return
+    const pending = pendingMessages(messages.value)
+    for (const m of pending) {
+      // 仅补发当前房间的消息
+      if (m.conversationId !== roomId.value) continue
+      m.status = 'sending'
+      await persistMessage(m)
+      try {
+        await connection.value.send(m.text)
+        m.status = 'sent'
+      } catch {
+        m.status = 'failed'
+      }
+      await persistMessage(m)
+      void upsertConv({ id: roomId.value, lastMessage: m.text, lastActive: Date.now(), connection: connKind.value })
+    }
+  }
+
+  function attachOnlineListener() {
+    if (onlineHandler || typeof window === 'undefined') return
+    onlineHandler = () => {
+      // 网络恢复：若信令处于断开/重连中，主动加速重连
+      signaling.value?.reconnectNow()
+    }
+    window.addEventListener('online', onlineHandler)
   }
 
   async function createRoom() {
@@ -150,7 +268,6 @@ export function useChatRoom() {
       onMessage: handleSignalMessage,
       onStatusChange: s => (signalingStatus.value = s),
       onRejoined: () => {
-        // 信令重连后重新协商（发起方重启 ICE，应答方等待 offer）
         if (connection.value instanceof WebRtcChatConnection && peerId.value) {
           void connection.value.restartIce()
         }
@@ -159,6 +276,7 @@ export function useChatRoom() {
     signaling.value = client
     client.connect()
     client.createRoom()
+    attachOnlineListener()
   }
 
   async function joinRoom(room: string, code: string) {
@@ -172,6 +290,8 @@ export function useChatRoom() {
     phase.value = 'joining'
     roomId.value = room.trim()
     passcode.value = code.trim()
+    activeConversationId.value = roomId.value
+    viewingHistory.value = false
     const client = new SignalingClient(buildSignalUrl(), {
       onMessage: handleSignalMessage,
       onStatusChange: s => (signalingStatus.value = s),
@@ -184,37 +304,87 @@ export function useChatRoom() {
     signaling.value = client
     client.connect()
     client.joinRoom(roomId.value, passcode.value)
+    attachOnlineListener()
   }
 
   async function sendMessage(text: string) {
     const content = text.trim()
     if (!content || !connection.value) return
-    const msg: ChatRoomMessage = { id: uid(), self: true, text: content, ts: Date.now(), status: 'sending' }
-    messages.value.push(msg)
-    // push 后数组内是响应式代理，必须改代理引用，直接改原始 msg 不会触发视图更新
+    const message: ChatMessage = {
+      id: uid(),
+      conversationId: roomId.value,
+      self: true,
+      text: content,
+      ts: Date.now(),
+      status: 'sending'
+    }
+    messages.value.push(message)
     const added = messages.value[messages.value.length - 1]
     input.value = ''
+    await persistMessage(added)
+    void upsertConv({ id: roomId.value, lastMessage: content, lastActive: message.ts, connection: connKind.value })
     try {
       await connection.value.send(content)
       added.status = 'sent'
     } catch {
       added.status = 'failed'
     }
+    await persistMessage(added)
   }
 
-  async function retryMessage(msg: ChatRoomMessage) {
+  async function retryMessage(message: ChatMessage) {
     if (!connection.value) return
-    // 模板 v-for 传入的 msg 已是响应式代理，直接改即可
-    msg.status = 'sending'
+    message.status = 'sending'
+    await persistMessage(message)
     try {
-      await connection.value.send(msg.text)
-      msg.status = 'sent'
+      await connection.value.send(message.text)
+      message.status = 'sent'
     } catch {
-      msg.status = 'failed'
+      message.status = 'failed'
+    }
+    await persistMessage(message)
+  }
+
+  /** 点击左侧历史会话：先展示本地历史，再尝试用保存的口令重新加入实时房间 */
+  async function openConversation(conv: Conversation) {
+    // 切换到另一个房间前断开当前连接
+    if (roomId.value && roomId.value !== conv.id) {
+      teardownConnection()
+      phase.value = 'idle'
+      peerId.value = ''
+      connKind.value = 'connecting'
+    }
+    activeConversationId.value = conv.id
+    roomId.value = conv.id
+    passcode.value = conv.passcode
+    await loadHistory(conv.id)
+    if (conv.passcode) {
+      await joinRoom(conv.id, conv.passcode)
+    } else {
+      // 无口令（理论上不会）：仅只读查看
+      viewingHistory.value = true
+      phase.value = 'idle'
     }
   }
 
+  /** 从历史只读视图返回创建/加入表单 */
+  function backToForm() {
+    teardownConnection()
+    phase.value = 'idle'
+    roomId.value = ''
+    passcode.value = ''
+    peerId.value = ''
+    messages.value = []
+    connKind.value = 'connecting'
+    errorMessage.value = ''
+    viewingHistory.value = false
+    activeConversationId.value = ''
+  }
+
   function leaveRoom() {
+    if (roomId.value) {
+      void upsertConv({ id: roomId.value, connection: 'offline' })
+    }
     signaling.value?.leaveRoom()
     teardownConnection()
     phase.value = 'idle'
@@ -224,6 +394,8 @@ export function useChatRoom() {
     messages.value = []
     connKind.value = 'connecting'
     errorMessage.value = ''
+    viewingHistory.value = false
+    activeConversationId.value = ''
   }
 
   function teardownConnection() {
@@ -245,12 +417,19 @@ export function useChatRoom() {
     input,
     errorMessage,
     iceConfig,
+    conversations,
+    conversationViews,
+    activeConversationId,
+    viewingHistory,
     inRoom,
     canSend,
+    loadConversations,
     createRoom,
     joinRoom,
     sendMessage,
     retryMessage,
+    openConversation,
+    backToForm,
     leaveRoom,
     loadIceConfig
   }
