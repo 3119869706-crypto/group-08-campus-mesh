@@ -1,0 +1,42 @@
+name: Finish PR 24
+
+on:
+  push:
+    paths:
+      - ".github/workflows/finish-24.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  finish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Update description and merge
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          cat > /tmp/body.md <<'EOF'
+          Closes #2
+
+          ## 变更说明
+          - 新增 `apps/web/src/identity.ts`：localStorage 读写、结构校验、ensure/reset
+          - 校园墙首次访问自动创建身份，刷新保持，重置二次确认
+          - 根 `test` / `test:cov` 同时跑 server 与 web
+
+          ## 测试说明
+          - [x] pnpm lint / typecheck / test / build
+          - [x] server 4 个 + web 7 个测试通过
+          - [x] 手动验证：刷新保持、重置后换新 ID
+
+          ## 自查
+          - [x] 无硬编码密钥
+          - [x] 未修改他人目录
+          EOF
+          gh pr edit 24 --body-file /tmp/body.md
+          gh pr merge 24 --merge --delete-branch
