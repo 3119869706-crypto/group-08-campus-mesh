@@ -3,6 +3,7 @@ import { nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import type { ChatMessage, ConnectionKind, Conversation } from '../lib/chat-types'
 import { getMessages, putMessage, putMessages } from '../lib/db'
 import { LocalChatConnection } from '../lib/chat-connection'
+import EmptyState from '../components/EmptyState.vue'
 
 const MAX_LEN = 2000
 
@@ -216,6 +217,12 @@ onUnmounted(() => {
           </span>
         </li>
       </ul>
+      <EmptyState
+        v-if="!conversations.length"
+        title="暂无会话"
+        hint="去校园墙认识新朋友吧"
+        icon="💬"
+      />
     </aside>
 
     <!-- 中：消息区 -->

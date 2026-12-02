@@ -191,3 +191,65 @@ a {
     height: 34px;
   }
 }
+
+/* ============ 状态组件 #10 ============ */
+
+.state-box {
+  text-align: center;
+  padding: 36px 20px;
+  border: 1px dashed var(--border);
+  border-radius: 10px;
+  background: var(--pale);
+}
+
+.state-title {
+  margin: 8px 0 4px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--navy);
+}
+
+.state-box .btn {
+  margin-top: 12px;
+}
+
+.empty-icon {
+  font-size: 34px;
+  line-height: 1;
+}
+
+.skeleton-bar {
+  height: 14px;
+  border-radius: 6px;
+  margin-bottom: 10px;
+  background: linear-gradient(90deg, #eef2f7 25%, #e0e7f0 37%, #eef2f7 63%);
+  background-size: 400% 100%;
+  animation: skeleton-shimmer 1.4s ease infinite;
+}
+
+.skeleton-bar:last-child {
+  margin-bottom: 0;
+}
+
+@keyframes skeleton-shimmer {
+  0% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: -100% 0;
+  }
+}
+
+/* 键盘焦点可见性 */
+:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* 尊重用户减少动效的偏好 */
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-bar {
+    animation: none;
+  }
+}
