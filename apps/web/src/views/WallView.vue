@@ -43,7 +43,7 @@ async function handleReset() {
   try {
     identity.value = await resetIdentity()
   } catch (e) {
-    identity.value = null
+    identity.value = loadIdentity()
     error.value = e instanceof Error ? e.message : '重置匿名身份失败'
   } finally {
     creating.value = false

@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import type { AnonymousIdentity } from '@campusmesh/shared'
 import {
   clearIdentity,
@@ -7,6 +7,8 @@ import {
   resetIdentity,
   saveIdentity
 } from '../src/identity'
+
+const STORAGE_KEY = 'campusmesh.identity.v1'
 
 function memoryStorage(): Storage {
   const data = new Map<string, string>()
@@ -40,16 +42,28 @@ describe('anonymous identity storage', () => {
 
   it('saves and loads an identity', () => {
     const store = memoryStorage()
-    saveIdentity(first, store)
+    expect(saveIdentity(first, store)).toBe(true)
     expect(loadIdentity(store)).toEqual(first)
   })
 
   it('ignores malformed or incomplete data', () => {
     const store = memoryStorage()
-    store.setItem('campusmesh.identity.v1', '{bad json')
+    store.setItem(STORAGE_KEY, '{bad json')
     expect(loadIdentity(store)).toBeNull()
-    store.setItem('campusmesh.identity.v1', JSON.stringify({ anonId: 'u_x' }))
+    store.setItem(STORAGE_KEY, JSON.stringify({ anonId: 'u_x' }))
     expect(loadIdentity(store)).toBeNull()
+  })
+
+  it('drops and clears an expired identity', () => {
+    const store = memoryStorage()
+    saveIdentity(first, store)
+    const stored = JSON.parse(store.getItem(STORAGE_KEY) as string)
+    store.setItem(
+      STORAGE_KEY,
+      JSON.stringify({ ...stored, createdAt: Date.now() - (first.expiresIn + 1) * 1000 })
+    )
+    expect(loadIdentity(store)).toBeNull()
+    expect(store.getItem(STORAGE_KEY)).toBeNull()
   })
 
   it('reuses the stored identity instead of creating a new one', async () => {
@@ -71,12 +85,46 @@ describe('anonymous identity storage', () => {
     expect(loadIdentity(store)?.anonId).toBe('u_cccccc')
   })
 
-  it('clears the old identity before resetting', async () => {
+  it('keeps the old identity when reset creation fails', async () => {
+    const store = memoryStorage()
+    saveIdentity(first, store)
+    await expect(
+      resetIdentity(async () => {
+        throw new Error('create failed')
+      }, store)
+    ).rejects.toThrow('create failed')
+    expect(loadIdentity(store)?.anonId).toBe('u_aaaaaa')
+  })
+
+  it('replaces the old identity on successful reset', async () => {
     const store = memoryStorage()
     saveIdentity(first, store)
     const created = await resetIdentity(async () => ({ ...first, anonId: 'u_dddddd' }), store)
     expect(created.anonId).toBe('u_dddddd')
     expect(loadIdentity(store)?.anonId).toBe('u_dddddd')
+  })
+
+  it('does not throw when storage quota is exceeded', () => {
+    const store = memoryStorage()
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+    vi.spyOn(store, 'setItem').mockImplementation(() => {
+      throw new Error('QuotaExceededError')
+    })
+    expect(saveIdentity(first, store)).toBe(false)
+    expect(warn).toHaveBeenCalled()
+    warn.mockRestore()
+  })
+
+  it('still returns the in-memory identity when persistence fails', async () => {
+    const store = memoryStorage()
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+    vi.spyOn(store, 'setItem').mockImplementation(() => {
+      throw new Error('QuotaExceededError')
+    })
+    const created = await ensureIdentity(async () => ({ ...first, anonId: 'u_eeeeee' }), store)
+    expect(created.anonId).toBe('u_eeeeee')
+    expect(loadIdentity(store)).toBeNull()
+    warn.mockRestore()
   })
 
   it('clearIdentity removes the stored value', () => {
