@@ -52,11 +52,13 @@ export function createAiRoutes(config: AiConfig, service?: AiService): FastifyPl
       }
 
       try {
-        if (!first.done) writeChunk(first.value)
-        while (true) {
-          const next = await generator.next()
-          if (next.done) break
-          writeChunk(next.value)
+        if (!first.done) {
+          writeChunk(first.value)
+          let next = await generator.next()
+          while (!next.done) {
+            writeChunk(next.value)
+            next = await generator.next()
+          }
         }
         raw.write('data: [DONE]\n\n')
       } catch (err) {

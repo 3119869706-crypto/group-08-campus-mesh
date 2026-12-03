@@ -23,7 +23,7 @@ function makeConfig(overrides: Partial<AiConfig> = {}): AiConfig {
 
 /** 构造一个返回 OpenAI 风格 SSE 的 mock fetch */
 function mockSseFetch(chunks: string[], status = 200) {
-  return vi.fn(async (_url: string | URL | Request, init?: RequestInit) => {
+  return vi.fn(async (_url: string | URL | Request, _init?: RequestInit) => {
     const body = new ReadableStream<Uint8Array>({
       start(controller) {
         const enc = new TextEncoder()
