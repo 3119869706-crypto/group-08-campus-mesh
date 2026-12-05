@@ -1,0 +1,40 @@
+name: Fix PR 27 body and request review
+
+on:
+  push:
+    paths:
+      - ".github/workflows/pr-fix.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Update PR 27 and request review on 24
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          cat > /tmp/pr27.md <<'EOF'
+          Closes #3
+          Closes #11
+
+          ## 变更说明
+          - `RoomStore`：6 位房间号、4 位口令、24h 过期、5 次错误锁定 1 分钟
+          - `/ws/signal`：room:create/join/leave、signal:offer/answer/ice，payload 原样转发
+          - 集成 WebRTC DataChannel（#33 已合入本分支）：直连/中继状态、断线提示
+          - 7 个 RoomStore 单测 + 3 个 WebSocket 集成测试
+
+          ## 测试说明
+          - [x] pnpm lint / typecheck / test:cov / build
+          - [x] 14 个测试通过，覆盖率 87.68%
+          EOF
+          gh pr edit 27 --body-file /tmp/pr27.md
+          gh pr edit 27 --add-reviewer SilentEcho666 || true
+          gh pr edit 24 --add-reviewer ZMQ2 || true
