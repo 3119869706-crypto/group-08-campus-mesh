@@ -20,6 +20,7 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           for n in 27 28 29; do
-            gh pr comment "$n" --body "@SilentEcho666 这个 PR 已更新到最新 main，CI 全绿；之前在新提交上的 Approve 被 dismiss 了，麻烦重新 Approve。已尝试开启 auto-merge，批准后会自动合并。" || true
+            gh pr comment "$n" --body "@SilentEcho666 @ZMQ2 这个 PR 已更新到最新 main，CI 全绿；之前在新提交上的 Approve 被 dismiss 了，麻烦重新 Approve。已尝试开启 auto-merge，批准后会自动合并。" || true
+            gh pr edit "$n" --add-reviewer ZMQ2 || true
             gh pr merge "$n" --auto --merge --delete-branch || true
           done
