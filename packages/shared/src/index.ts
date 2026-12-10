@@ -172,3 +172,43 @@ export interface AiChatErrorBody {
   message: string
   retryAfterMs?: number
 }
+
+// ===== Issue #16/#17：二课活动与总结 =====
+
+export interface ActivityItem {
+  id: string
+  title: string
+  description: string
+  startTime?: string
+  location?: string
+  credits?: number
+  sourceUrl: string
+  categories: string[]
+  attachments: string[]
+  publishedAt: string
+  fetchedAt: string
+  contentHash: string
+}
+
+export interface ActivityListResponse {
+  items: ActivityItem[]
+  total: number
+  stale: boolean
+  fetchedAt: string
+}
+
+export type SummaryStyle = '正式' | '朴实' | '生动'
+
+export interface SummaryRequest {
+  title: string
+  meta?: string
+  points: string[]
+  style?: SummaryStyle
+  target?: number
+}
+
+export interface SummaryResponse {
+  summary: string
+  source: 'template' | 'ai'
+  generatedAt: string
+}
