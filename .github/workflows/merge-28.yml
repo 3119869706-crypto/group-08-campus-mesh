@@ -9,6 +9,7 @@ on:
 permissions:
   contents: write
   pull-requests: write
+  issues: write
 
 jobs:
   merge:
@@ -16,8 +17,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Merge PR 28
+      - name: Diagnose and merge PR 28
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
-        run: gh pr merge 28 --merge --delete-branch
+        run: |
+          set +e
+          {
+            echo "== view =="
+            gh pr view 28 --json mergeStateStatus,reviewDecision,mergeable
+            echo "== merge =="
+            gh pr merge 28 --merge --delete-branch
+            echo "exit=$?"
+          } > /tmp/out.txt 2>&1
+          cat /tmp/out.txt
+          gh issue comment 5 --body-file /tmp/out.txt || true
