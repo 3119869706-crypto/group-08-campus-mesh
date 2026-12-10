@@ -1,0 +1,25 @@
+name: Request review for PR 29
+
+on:
+  push:
+    paths:
+      - ".github/workflows/ask-29.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  ask:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Request review
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh pr edit 29 --add-reviewer SilentEcho666 || true
+          gh pr comment 29 --body "@SilentEcho666 #29 已更新到最新 main（00631d2），CI success；之前 c436512 上的 Approve 被 dismiss 了，麻烦在当前提交上重新 Approve 一次，批完普通 Merge 即可。" || true
