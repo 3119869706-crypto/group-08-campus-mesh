@@ -1,0 +1,31 @@
+name: Update activities PR body
+
+on:
+  push:
+    paths:
+      - ".github/workflows/update-36.yml"
+  workflow_dispatch:
+
+permissions:
+  pull-requests: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Append issue and docs notes
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh pr view 36 --json body -q .body > /tmp/body.md
+          {
+            echo ""
+            echo "Closes #18"
+            echo ""
+            echo "## 文档与提交说明"
+            echo "- README 更新为最终状态（80 服务端 + 27 前端测试，覆盖率 88.83%）"
+            echo "- 新增 docs/demo.md：5 分钟答辩演示脚本与降级演示"
+            echo "- 本次合并同时关闭 #16/#17（二课）与 #18（测试体系/覆盖率 ≥40%）"
+          } >> /tmp/body.md
+          gh pr edit 36 --body-file /tmp/body.md
