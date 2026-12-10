@@ -1,4 +1,5 @@
 import type {
+  ActivityListResponse,
   AnonymousIdentity,
   HealthStatus,
   IceConfigResponse,
@@ -8,6 +9,8 @@ import type {
   PostTag,
   Report,
   SensitiveResult,
+  SummaryRequest,
+  SummaryResponse,
   WallComment,
   WallPost
 } from '@campusmesh/shared'
@@ -151,4 +154,18 @@ export function checkSensitive(text: string): Promise<SensitiveResult> {
 /** Issue #11：获取 WebRTC ICE 配置（STUN / 可选 TURN） */
 export function getIceConfig(): Promise<IceConfigResponse> {
   return request<IceConfigResponse>('/webrtc/ice-config')
+}
+
+/** Issue #16：二课活动列表（RSS 归一化） */
+export function fetchActivitiesApi(q?: string): Promise<ActivityListResponse> {
+  const suffix = q ? `?q=${encodeURIComponent(q)}` : ''
+  return request<ActivityListResponse>(`/activities${suffix}`)
+}
+
+/** Issue #17：生成二课总结（模板降级） */
+export function generateSummaryApi(payload: SummaryRequest): Promise<SummaryResponse> {
+  return request<SummaryResponse>('/activities/summaries', {
+    method: 'POST',
+    body: JSON.stringify(payload)
+  })
 }
