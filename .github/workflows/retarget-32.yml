@@ -1,0 +1,20 @@
+name: Retarget PR 32
+
+on:
+  push:
+    paths:
+      - ".github/workflows/retarget-32.yml"
+  workflow_dispatch:
+
+permissions:
+  pull-requests: write
+
+jobs:
+  retarget:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Retarget
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: gh pr edit 32 --base main
