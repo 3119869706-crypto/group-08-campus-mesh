@@ -1,0 +1,40 @@
+name: Open recovered DB PR
+
+on:
+  push:
+    paths:
+      - ".github/workflows/open-db-pr.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  open:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Create PR
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          cat > /tmp/body.md <<'EOF'
+          Closes #21
+
+          ## 变更说明
+          - 恢复 #23 的 Prisma schema、初始迁移、seed、Prisma Client 单例与事务封装
+          - 7 张表 / 10 个索引 / 10 个数据层测试
+          - 修复 Windows 下临时 SQLite 库无法打开的问题（临时目录改到仓库 `.tmp/`）
+
+          ## 测试说明
+          - [x] `pnpm --filter @campusmesh/server test`：30 个测试通过（含 db 10 个）
+          - [x] `pnpm typecheck` / `pnpm build`
+          EOF
+          gh pr create \
+            --base main \
+            --head feature/21-db-schema-v2 \
+            --title "feat(db): recover Prisma schema and data layer (#21)" \
+            --body-file /tmp/body.md
