@@ -16,47 +16,100 @@ export interface ApiError {
   requestId?: string
 }
 
-// ===== Issue #13：AI 网关前后端共享契约 =====
-export type ChatRole = 'system' | 'user' | 'assistant'
+// ============ 校园墙 #7 ============
 
-export interface ChatMessage {
-  role: ChatRole
+export type PostTag = '树洞' | '求助' | '闲置' | '失物' | '其他'
+
+export const POST_TAGS: PostTag[] = ['树洞', '求助', '闲置', '失物', '其他']
+
+export interface WallPost {
+  id: number
+  tag: PostTag
   content: string
+  image?: string
+  authorAnonId: string
+  authorName: string
+  createdAt: string
+  likeCount: number
+  commentCount: number
+  hotScore: number
+  hidden: boolean
 }
 
-/** POST /api/v1/ai/chat 请求体 */
-export interface AiChatRequest {
-  messages: ChatMessage[]
-  /** 内置人设 id，缺省使用默认校园助手 */
-  persona?: string
-  model?: string
-  temperature?: number
-  /** 是否流式，默认 true（SSE） */
-  stream?: boolean
+export interface CreatePostInput {
+  tag: PostTag
+  content: string
+  image?: string
+  anonId: string
 }
 
-/** SSE 事件块：delta 增量文本 / done 结束 / error 错误 */
-export type AiChatChunk =
-  | { type: 'delta'; content: string }
-  | { type: 'done'; usage?: { promptTokens?: number; completionTokens?: number } }
-  | { type: 'error'; code: AiErrorCode; message: string }
+// ============ 评论 / 点赞 #8 ============
 
-export type AiErrorCode =
-  | 'INVALID_REQUEST'
-  | 'AI_UNAVAILABLE'
-  | 'AI_RATE_LIMITED'
-  | 'AI_TIMEOUT'
-  | 'AI_UPSTREAM_ERROR'
-
-/** 非流式（或写 SSE 头之前）的 JSON 错误响应 */
-export interface AiChatErrorBody {
-  code: AiErrorCode
-  message: string
-  retryAfterMs?: number
+export interface WallComment {
+  id: number
+  postId: number
+  parentId: number | null
+  authorAnonId: string
+  authorName: string
+  content: string
+  createdAt: string
+  hidden: boolean
 }
+
+export interface LikeResult {
+  liked: boolean
+  likeCount: number
+}
+
+export type PostSort = 'latest' | 'hot'
+
+// ============ 内容过滤 / 举报 #9 ============
+
+export interface SensitiveHit {
+  word: string
+  index: number
+}
+
+export interface SensitiveResult {
+  filtered: boolean
+  hits: SensitiveHit[]
+  sanitized: string
+}
+
+export type ReportTarget = 'post' | 'comment'
+export type ReportStatus = 'open' | 'resolved' | 'dismissed'
+
+export interface Report {
+  id: number
+  targetType: ReportTarget
+  targetId: number
+  reason: string
+  anonId: string
+  createdAt: string
+  status: ReportStatus
+}
+
+export interface AuditEntry {
+  id: number
+  action: string
+  actor: string
+  target: string
+  detail: string
+  createdAt: string
+}
+
+// ============ 通用分页 #7 ============
+
+export interface PagedResult<T> {
+  items: T[]
+  page: number
+  pageSize: number
+  total: number
+  hasMore: boolean
+}
+
 // ===== Issue #11：WebRTC 1v1 私聊与 DataChannel 共享契约 =====
 
-/** 信令 WebSocket 消息（与服务端 signaling/ws.ts 约定一致） */
 export interface SignalMessage {
   type: string
   roomId?: string
@@ -78,12 +131,44 @@ export interface IceServerConfig {
   credential?: string
 }
 
-/** GET /api/v1/webrtc/ice-config 响应 */
 export interface IceConfigResponse {
   iceServers: IceServerConfig[]
-  /** 是否配置了 TURN 中继 */
   turnConfigured: boolean
 }
 
-/** 私聊连接状态：连接中 / 直连 / 中继 / 重连中 / 离线 */
 export type ChatConnectionKind = 'connecting' | 'direct' | 'relay' | 'reconnecting' | 'offline'
+
+// ===== Issue #13：AI 网关前后端共享契约 =====
+
+export type ChatRole = 'system' | 'user' | 'assistant'
+
+export interface ChatMessage {
+  role: ChatRole
+  content: string
+}
+
+export interface AiChatRequest {
+  messages: ChatMessage[]
+  persona?: string
+  model?: string
+  temperature?: number
+  stream?: boolean
+}
+
+export type AiChatChunk =
+  | { type: 'delta'; content: string }
+  | { type: 'done'; usage?: { promptTokens?: number; completionTokens?: number } }
+  | { type: 'error'; code: AiErrorCode; message: string }
+
+export type AiErrorCode =
+  | 'INVALID_REQUEST'
+  | 'AI_UNAVAILABLE'
+  | 'AI_RATE_LIMITED'
+  | 'AI_TIMEOUT'
+  | 'AI_UPSTREAM_ERROR'
+
+export interface AiChatErrorBody {
+  code: AiErrorCode
+  message: string
+  retryAfterMs?: number
+}

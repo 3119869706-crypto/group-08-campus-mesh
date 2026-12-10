@@ -1,17 +1,52 @@
-import type { AnonymousIdentity, HealthStatus, IceConfigResponse } from '@campusmesh/shared'
+import type {
+  AnonymousIdentity,
+  HealthStatus,
+  IceConfigResponse,
+  LikeResult,
+  PagedResult,
+  PostSort,
+  PostTag,
+  Report,
+  SensitiveResult,
+  WallComment,
+  WallPost
+} from '@campusmesh/shared'
 
 const base = import.meta.env.VITE_API_BASE ?? '/api/v1'
 
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(`${base}${path}`, {
-    headers: { 'Content-Type': 'application/json' },
-    ...init
-  })
-  if (!res.ok) {
-    const payload = (await res.json().catch(() => null)) as { message?: string } | null
-    throw new Error(payload?.message ?? `请求失败（${res.status}）`)
+export class ApiRequestError extends Error {
+  status: number
+  data: { code: string; message: string; hits?: SensitiveResult['hits'] }
+
+  constructor(
+    status: number,
+    data: { code: string; message: string; hits?: SensitiveResult['hits'] }
+  ) {
+    super(data.message)
+    this.name = 'ApiRequestError'
+    this.status = status
+    this.data = data
   }
-  return (await res.json()) as T
+}
+
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  let res: Response
+  try {
+    res = await fetch(`${base}${path}`, {
+      headers: { 'Content-Type': 'application/json' },
+      ...init
+    })
+  } catch {
+    throw new ApiRequestError(0, { code: 'NETWORK_ERROR', message: '无法连接到服务器，请检查网络' })
+  }
+  const payload = await res.json().catch(() => null)
+  if (!res.ok) {
+    throw new ApiRequestError(
+      res.status,
+      payload ?? { code: 'UNKNOWN', message: `请求失败（${res.status}）` }
+    )
+  }
+  return payload as T
 }
 
 export function getHealth(): Promise<HealthStatus> {
@@ -22,6 +57,94 @@ export function createIdentity(nickname?: string): Promise<AnonymousIdentity> {
   return request<AnonymousIdentity>('/auth/anonymous', {
     method: 'POST',
     body: JSON.stringify(nickname ? { nickname } : {})
+  })
+}
+
+// ---------- 帖子 #7 ----------
+
+export function fetchPosts(params: {
+  page: number
+  pageSize: number
+  tag?: string
+  sort: PostSort
+}): Promise<PagedResult<WallPost>> {
+  const q = new URLSearchParams({
+    page: String(params.page),
+    pageSize: String(params.pageSize),
+    sort: params.sort
+  })
+  if (params.tag) q.set('tag', params.tag)
+  return request<PagedResult<WallPost>>(`/wall/posts?${q.toString()}`)
+}
+
+export function createPostApi(payload: {
+  tag: PostTag
+  content: string
+  image?: string
+  anonId: string
+}): Promise<WallPost> {
+  return request<WallPost>('/wall/posts', {
+    method: 'POST',
+    body: JSON.stringify(payload)
+  })
+}
+
+// ---------- 点赞 #8 ----------
+
+export function likePost(id: number, anonId: string): Promise<LikeResult> {
+  return request<LikeResult>(`/wall/posts/${id}/like`, {
+    method: 'POST',
+    body: JSON.stringify({ anonId })
+  })
+}
+
+// ---------- 评论 #8 ----------
+
+export async function fetchComments(postId: number): Promise<WallComment[]> {
+  const res = await request<{ items: WallComment[] }>(`/wall/posts/${postId}/comments`)
+  return res.items
+}
+
+export function postComment(
+  postId: number,
+  payload: { anonId: string; content: string; parentId?: number | null }
+): Promise<WallComment> {
+  return request<WallComment>(`/wall/posts/${postId}/comments`, {
+    method: 'POST',
+    body: JSON.stringify({ parentId: null, ...payload })
+  })
+}
+
+// ---------- 举报 #9 ----------
+
+export function reportPost(
+  postId: number,
+  anonId: string,
+  reason: string
+): Promise<{ report: Report; autoHidden: boolean }> {
+  return request(`/wall/posts/${postId}/report`, {
+    method: 'POST',
+    body: JSON.stringify({ anonId, reason })
+  })
+}
+
+export function reportComment(
+  commentId: number,
+  anonId: string,
+  reason: string
+): Promise<{ report: Report; autoHidden: boolean }> {
+  return request(`/wall/comments/${commentId}/report`, {
+    method: 'POST',
+    body: JSON.stringify({ anonId, reason })
+  })
+}
+
+// ---------- 敏感词实时检测 #9 ----------
+
+export function checkSensitive(text: string): Promise<SensitiveResult> {
+  return request<SensitiveResult>('/moderation/check', {
+    method: 'POST',
+    body: JSON.stringify({ text })
   })
 }
 
