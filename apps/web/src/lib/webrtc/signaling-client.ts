@@ -167,4 +167,17 @@ export class SignalingClient {
   get isOpen(): boolean {
     return this.ws?.readyState === WebSocket.OPEN
   }
+
+  /** 网络恢复时主动触发一次重连（若已连接则无操作），加速断网恢复 */
+  reconnectNow(): void {
+    if (this.manualClose) return
+    if (this.ws && (this.ws.readyState === WebSocket.OPEN || this.ws.readyState === WebSocket.CONNECTING)) {
+      return
+    }
+    if (this.reconnectTimer) {
+      window.clearTimeout(this.reconnectTimer)
+      this.reconnectTimer = null
+    }
+    this.openSocket()
+  }
 }
