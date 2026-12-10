@@ -1,4 +1,4 @@
-import type { AnonymousIdentity, HealthStatus } from '@campusmesh/shared'
+import type { AnonymousIdentity, HealthStatus, IceConfigResponse } from '@campusmesh/shared'
 
 const base = import.meta.env.VITE_API_BASE ?? '/api/v1'
 
@@ -23,4 +23,9 @@ export function createIdentity(nickname?: string): Promise<AnonymousIdentity> {
     method: 'POST',
     body: JSON.stringify(nickname ? { nickname } : {})
   })
+}
+
+/** Issue #11：获取 WebRTC ICE 配置（STUN / 可选 TURN） */
+export function getIceConfig(): Promise<IceConfigResponse> {
+  return request<IceConfigResponse>('/webrtc/ice-config')
 }
