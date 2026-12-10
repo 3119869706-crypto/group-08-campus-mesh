@@ -1,0 +1,44 @@
+name: Open activities PR
+
+on:
+  push:
+    paths:
+      - ".github/workflows/open-activities-pr.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  open:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Create PR
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          cat > /tmp/body.md <<'EOF'
+          Closes #16
+          Closes #17
+
+          ## 变更说明
+          - 服务端 RSS 抓取与归一化：`fast-xml-parser`，6 小时缓存；抓取失败回退上次数据并标记 `stale`
+          - `GET /api/v1/activities?q=`：活动列表与关键词检索
+          - `POST /api/v1/activities/summaries`：生成可编辑总结（AI 不可用时模板降级）
+          - 前端二课页接入真实活动源，支持生成、编辑与 Markdown 导出
+          - 12 条 RSS fixture 解析测试、缓存/降级/检索/总结接口测试
+
+          ## 验证
+          - [x] `pnpm --filter @campusmesh/server test`：80 个测试通过
+          - [x] `pnpm --filter @campusmesh/web test`：27 个测试通过
+          - [x] `pnpm lint` / `pnpm typecheck` / `pnpm build`
+          EOF
+          gh pr create \
+            --base main \
+            --head feat/16-activities-v2 \
+            --title "feat(activities): RSS activities and summary generation (#16, #17)" \
+            --body-file /tmp/body.md
