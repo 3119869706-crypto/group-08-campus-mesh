@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { execFileSync, execSync } from 'node:child_process'
-import { mkdtempSync, rmSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -18,7 +18,9 @@ let client: PrismaClient
 
 beforeAll(async () => {
   // 每个测试文件用独立临时库，避免与其他用例互相污染
-  tmpDir = mkdtempSync(join(tmpdir(), 'campusmesh-db-'))
+  const tmpRoot = join(serverRoot, '.tmp')
+  mkdirSync(tmpRoot, { recursive: true })
+  tmpDir = mkdtempSync(join(tmpRoot, 'db-'))
   // Prisma 的 SQLite URL 统一用正斜杠，Windows 反斜杠会被当作转义
   dbUrl = `file:${join(tmpDir, 'test.db').replace(/\\/g, '/')}`
   const env = { ...process.env, DATABASE_URL: dbUrl }
