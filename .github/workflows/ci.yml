@@ -54,6 +54,18 @@ jobs:
         if: steps.detect.outputs.ready == 'true'
         run: pnpm test:cov
 
+      - name: Coverage summary
+        if: steps.detect.outputs.ready == 'true'
+        run: node scripts/coverage-summary.mjs
+
+      - name: Upload coverage
+        if: steps.detect.outputs.ready == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: server-coverage
+          path: apps/server/coverage/
+          retention-days: 7
+
       - name: Build
         if: steps.detect.outputs.ready == 'true'
         run: pnpm build
