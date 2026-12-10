@@ -137,3 +137,38 @@ export interface IceConfigResponse {
 }
 
 export type ChatConnectionKind = 'connecting' | 'direct' | 'relay' | 'reconnecting' | 'offline'
+
+// ===== Issue #13：AI 网关前后端共享契约 =====
+
+export type ChatRole = 'system' | 'user' | 'assistant'
+
+export interface ChatMessage {
+  role: ChatRole
+  content: string
+}
+
+export interface AiChatRequest {
+  messages: ChatMessage[]
+  persona?: string
+  model?: string
+  temperature?: number
+  stream?: boolean
+}
+
+export type AiChatChunk =
+  | { type: 'delta'; content: string }
+  | { type: 'done'; usage?: { promptTokens?: number; completionTokens?: number } }
+  | { type: 'error'; code: AiErrorCode; message: string }
+
+export type AiErrorCode =
+  | 'INVALID_REQUEST'
+  | 'AI_UNAVAILABLE'
+  | 'AI_RATE_LIMITED'
+  | 'AI_TIMEOUT'
+  | 'AI_UPSTREAM_ERROR'
+
+export interface AiChatErrorBody {
+  code: AiErrorCode
+  message: string
+  retryAfterMs?: number
+}
