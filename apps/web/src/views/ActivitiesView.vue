@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
+import type { ActivityItem } from '@campusmesh/shared'
+import { fetchActivitiesApi, generateSummaryApi } from '../api'
 
 interface Activity {
   id: string
@@ -13,7 +15,7 @@ interface Activity {
   generated: boolean
 }
 
-const activities = ref<Activity[]>([
+const fallbackActivities: Activity[] = [
   {
     id: 'volunteer',
     name: '志愿服务',
@@ -59,13 +61,16 @@ const activities = ref<Activity[]>([
     summary: '',
     generated: false
   }
-])
+]
+
+const activities = ref<Activity[]>(fallbackActivities)
 
 const activeId = ref('volunteer')
 const persona = ref('学习助手')
 const style = ref<'正式' | '朴实' | '生动'>('正式')
 const target = ref<number>(800)
 const generating = ref(false)
+const error = ref('')
 
 const styleOptions = ['正式', '朴实', '生动'] as const
 const targetOptions = [500, 800, 1200] as const
@@ -105,14 +110,61 @@ function buildSummary(a: Activity): string {
   return text
 }
 
-function generate() {
+function toActivity(item: ActivityItem): Activity {
+  const date = item.startTime ? item.startTime.slice(5, 10) : ''
+  const meta = [
+    date,
+    item.credits ? `${item.credits} 学时/绩点` : '',
+    item.location ? `地点：${item.location}` : ''
+  ]
+    .filter(Boolean)
+    .join(' · ')
+  return {
+    id: item.id,
+    name: item.categories[0] ?? '二课活动',
+    date,
+    subtitle: item.title.slice(0, 16),
+    title: item.title,
+    meta: meta || '时间待定',
+    points: [],
+    summary: '',
+    generated: false
+  }
+}
+
+onMounted(async () => {
+  try {
+    const res = await fetchActivitiesApi()
+    if (res.items.length > 0) {
+      activities.value = res.items.map(toActivity)
+      activeId.value = activities.value[0].id
+    }
+  } catch {
+    error.value = '二课活动源暂不可用，当前展示示例数据'
+  }
+})
+
+async function generate() {
   if (generating.value) return
   generating.value = true
-  window.setTimeout(() => {
+  error.value = ''
+  try {
+    const res = await generateSummaryApi({
+      title: current.value.title,
+      meta: current.value.meta,
+      points: current.value.points,
+      style: style.value,
+      target: target.value
+    })
+    draft.value = res.summary
+    current.value.generated = true
+  } catch {
     draft.value = buildSummary(current.value)
     current.value.generated = true
+    error.value = '总结服务暂不可用，已使用本地模板生成'
+  } finally {
     generating.value = false
-  }, 1200)
+  }
 }
 
 function exportMarkdown() {
@@ -128,6 +180,7 @@ function exportMarkdown() {
 
 <template>
   <div class="page">
+    <p v-if="error" class="error">{{ error }}</p>
     <!-- 左侧：活动分类 -->
     <aside class="panel side">
       <h3 class="panel-title">二课活动</h3>
