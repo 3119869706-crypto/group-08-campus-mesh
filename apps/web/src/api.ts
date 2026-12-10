@@ -1,6 +1,7 @@
 import type {
   AnonymousIdentity,
   HealthStatus,
+  IceConfigResponse,
   LikeResult,
   PagedResult,
   PostSort,
@@ -145,4 +146,9 @@ export function checkSensitive(text: string): Promise<SensitiveResult> {
     method: 'POST',
     body: JSON.stringify({ text })
   })
+}
+
+/** Issue #11：获取 WebRTC ICE 配置（STUN / 可选 TURN） */
+export function getIceConfig(): Promise<IceConfigResponse> {
+  return request<IceConfigResponse>('/webrtc/ice-config')
 }

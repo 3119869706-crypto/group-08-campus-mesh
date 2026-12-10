@@ -107,3 +107,33 @@ export interface PagedResult<T> {
   total: number
   hasMore: boolean
 }
+
+// ===== Issue #11：WebRTC 1v1 私聊与 DataChannel 共享契约 =====
+
+export interface SignalMessage {
+  type: string
+  roomId?: string
+  passcode?: string
+  from?: string
+  to?: string
+  selfId?: string
+  peerId?: string
+  peers?: string[]
+  payload?: unknown
+  code?: string
+  message?: string
+  ts?: number
+}
+
+export interface IceServerConfig {
+  urls: string | string[]
+  username?: string
+  credential?: string
+}
+
+export interface IceConfigResponse {
+  iceServers: IceServerConfig[]
+  turnConfigured: boolean
+}
+
+export type ChatConnectionKind = 'connecting' | 'direct' | 'relay' | 'reconnecting' | 'offline'

@@ -1,397 +1,265 @@
 <script setup lang="ts">
-import { nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
-import type { ChatMessage, ConnectionKind, Conversation } from '../lib/chat-types'
-import { getMessages, putMessage, putMessages } from '../lib/db'
-import { LocalChatConnection } from '../lib/chat-connection'
-import EmptyState from '../components/EmptyState.vue'
+import { computed, nextTick, ref, watch } from 'vue'
+import { useChatRoom } from '../composables/useChatRoom'
 
-const MAX_LEN = 2000
+/**
+ * Issue #11：WebRTC 1v1 私聊房间聊天（最小可用连通性界面）。
+ * 完整会话列表 / IndexedDB 本地存储 / 断线补发在 #12 扩展。
+ */
+const {
+  phase,
+  roomId,
+  passcode,
+  peerId,
+  connKind,
+  signalingStatus,
+  messages,
+  input,
+  errorMessage,
+  iceConfig,
+  inRoom,
+  canSend,
+  createRoom,
+  joinRoom,
+  sendMessage,
+  retryMessage,
+  leaveRoom
+} = useChatRoom()
 
-const conversations: Conversation[] = [
-  { id: 'c1', peerName: '匿名同学#A3F', lastActive: '刚建立连接', connection: 'connecting' },
-  { id: 'c2', peerName: '匿名同学#7C2', lastActive: '昨天', connection: 'direct' },
-  { id: 'c3', peerName: '匿名同学#F19', lastActive: '3 天前', connection: 'direct' }
-]
-
-const activeId = ref('c1')
-const messages = ref<ChatMessage[]>([])
-const connKind = ref<ConnectionKind>('connecting')
-const input = ref('')
-const typing = ref(false)
+const joinRoomId = ref('')
+const joinPasscode = ref('')
 const listEl = ref<HTMLElement | null>(null)
 
-const persona = ref('学习助手')
-const personas = ['学习助手', '树洞倾听', '文案润色']
-const skills = ['翻译', '润色', '总结', '解释代码']
-const aiDraft = ref('')
-
-let connection: LocalChatConnection | null = null
-let typingTimer: number | null = null
-
-function uid() {
-  return typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : `m_${Date.now()}_${Math.random().toString(16).slice(2)}`
-}
-
-function seedMessages(convId: string): ChatMessage[] {
-  const now = Date.now()
-  const raw: Array<[boolean, string, number]> = [
-    [false, '在吗？想问问二课总结怎么写', 240000],
-    [true, '在的，你先把活动名称和要点发我', 200000],
-    [false, '好，我整理一下。AI 能帮我润色吗？', 160000],
-    [true, '可以，点右下角“AI 助手”就行', 120000]
-  ]
-  return raw.map(([self, text, ago], i) => ({
-    id: `seed_${convId}_${i}`,
-    conversationId: convId,
-    self,
-    text,
-    ts: now - ago,
-    status: 'sent'
-  }))
-}
-
-function setupConnection() {
-  connection?.dispose()
-  connection = new LocalChatConnection()
-  connection.onStateChange(k => {
-    connKind.value = k
-  })
-  connection.onIncoming(text => {
-    if (typingTimer) {
-      clearTimeout(typingTimer)
-      typingTimer = null
-    }
-    typing.value = false
-    const msg: ChatMessage = {
-      id: uid(),
-      conversationId: activeId.value,
-      self: false,
-      text,
-      ts: Date.now(),
-      status: 'sent'
-    }
-    messages.value.push(msg)
-    putMessage(msg)
-  })
-}
-
-async function loadConversation(id: string) {
-  let list = await getMessages(id)
-  if (list.length === 0 && id === 'c1') {
-    list = seedMessages(id)
-    await putMessages(list)
+const badge = computed(() => {
+  switch (connKind.value) {
+    case 'direct':
+      return { cls: 'badge-direct', text: '直连 · 加密' }
+    case 'relay':
+      return { cls: 'badge-relay', text: '中继 · 加密（TURN）' }
+    case 'reconnecting':
+      return { cls: 'badge-reconnecting', text: '重连中…' }
+    case 'offline':
+      return { cls: 'badge-offline', text: '连接中断' }
+    default:
+      return { cls: 'badge-connecting', text: '连接建立中…' }
   }
-  messages.value = list
-  setupConnection()
-}
+})
 
-function selectConversation(id: string) {
-  if (id === activeId.value) return
-  activeId.value = id
-  input.value = ''
-  aiDraft.value = ''
-  typing.value = false
-  loadConversation(id)
-}
-
-async function persist(msg: ChatMessage) {
-  await putMessage(msg)
-}
-
-async function sendMessage(text: string) {
-  const content = text.trim()
-  if (!content || content.length > MAX_LEN) return
-
-  const msg: ChatMessage = {
-    id: uid(),
-    conversationId: activeId.value,
-    self: true,
-    text: content,
-    ts: Date.now(),
-    status: 'sending'
+const phaseHint = computed(() => {
+  switch (phase.value) {
+    case 'creating':
+      return '正在创建房间…'
+    case 'waiting':
+      return '房间已创建，把房间号和口令发给对方，等待加入…'
+    case 'joining':
+      return '正在加入房间…'
+    case 'connected':
+      return peerId.value ? '已与对端建立 DataChannel' : '已加入房间，等待对端…'
+    default:
+      return ''
   }
-  messages.value.push(msg)
-  input.value = ''
-  await nextTick()
+})
 
-  try {
-    await connection?.send(content)
-    msg.status = 'sent'
-    typing.value = true
-    typingTimer = window.setTimeout(() => {
-      typing.value = false
-    }, 1400)
-  } catch {
-    msg.status = 'failed'
-  }
-  await persist(msg)
+function onJoin() {
+  void joinRoom(joinRoomId.value, joinPasscode.value)
 }
-
-async function retry(msg: ChatMessage) {
-  msg.status = 'sending'
-  await persist(msg)
-  try {
-    await connection?.send(msg.text)
-    msg.status = 'sent'
-  } catch {
-    msg.status = 'failed'
-  }
-  await persist(msg)
-}
-
 function onSend() {
-  sendMessage(input.value)
+  void sendMessage(input.value)
 }
-
 function onKeydown(e: KeyboardEvent) {
   if (e.key === 'Enter' && !e.shiftKey) {
     e.preventDefault()
     onSend()
   }
 }
-
-function runSkill(skill: string) {
-  const base = input.value.trim() || '当前输入内容'
-  const map: Record<string, string> = {
-    翻译: `（${persona.value}·翻译）${base} → This is the simulated English translation for review.`,
-    润色: `（${persona.value}·润色）${base}，表达更通顺、条理更清晰的版本已生成，供你确认。`,
-    总结: `（${persona.value}·总结）概括如下：${base}。核心要点已提炼，可按需插入聊天。`,
-    解释代码: `（${persona.value}·解释代码）这段代码的作用是：${base}。其执行流程与关键变量说明如下。`
-  }
-  aiDraft.value = map[skill]
-}
-
-function insertToChat() {
-  if (!aiDraft.value) return
-  input.value = aiDraft.value
-  aiDraft.value = ''
-}
-
-const badgeClass = () => ({
-  direct: 'badge-direct',
-  relay: 'badge-relay',
-  connecting: 'badge-connecting',
-  offline: 'badge-offline'
-}[connKind.value])
-
-const badgeText = () =>
-  ({
-    direct: '直连 · 加密',
-    relay: '中继 · 加密',
-    connecting: '连接建立中…',
-    offline: '连接中断 · 重连中…'
-  })[connKind.value]
-
 function scrollBottom() {
   nextTick(() => {
     if (listEl.value) listEl.value.scrollTop = listEl.value.scrollHeight
   })
 }
-
 watch(messages, scrollBottom, { deep: true })
-
-onMounted(() => loadConversation(activeId.value))
-onUnmounted(() => {
-  connection?.dispose()
-  if (typingTimer) clearTimeout(typingTimer)
-})
 </script>
 
 <template>
-  <div class="chat-page">
-    <!-- 左：会话列表 -->
-    <aside class="panel conv-panel">
-      <h3 class="panel-title">会话</h3>
-      <ul class="conv-list">
-        <li
-          v-for="c in conversations"
-          :key="c.id"
-          class="conv-item"
-          :class="{ active: c.id === activeId }"
-          @click="selectConversation(c.id)"
-        >
-          <span class="mini-avatar">匿</span>
-          <span class="conv-meta">
-            <span class="conv-name">{{ c.peerName }}</span>
-            <span class="conv-time">{{ c.lastActive }}</span>
-          </span>
-        </li>
-      </ul>
-      <EmptyState
-        v-if="!conversations.length"
-        title="暂无会话"
-        hint="去校园墙认识新朋友吧"
-        icon="💬"
-      />
-    </aside>
+  <section class="chat-page">
+    <!-- 未进入房间：创建 / 加入 -->
+    <div v-if="!inRoom" class="card join-card">
+      <h1>P2P 私聊（WebRTC）</h1>
+      <p class="muted">
+        消息经 WebRTC DataChannel 点对点加密传输，服务端只转发 SDP/ICE，不接触消息内容。
+        同一局域网通常直连；严格 NAT 下由 TURN 中继（需服务端配置 TURN）。
+      </p>
 
-    <!-- 中：消息区 -->
-    <section class="panel msg-panel">
-      <header class="msg-header">
-        <h2 class="peer-name">{{ conversations.find(c => c.id === activeId)?.peerName }}</h2>
-        <span class="conn-badge" :class="badgeClass()">
-          <i class="dot"></i>{{ badgeText() }}
-        </span>
-      </header>
-
-      <div ref="listEl" class="msg-list">
-        <div
-          v-for="m in messages"
-          :key="m.id"
-          class="bubble-row"
-          :class="m.self ? 'is-self' : 'is-peer'"
-        >
-          <div class="bubble" :class="m.self ? 'self-bubble' : 'peer-bubble'">
-            <p class="bubble-text">{{ m.text }}</p>
-            <button v-if="m.status === 'failed'" class="retry-btn" @click="retry(m)">发送失败，点击重试</button>
-            <span v-else-if="m.self && m.status === 'sending'" class="bubble-status">发送中…</span>
-          </div>
+      <div class="join-grid">
+        <div class="join-col">
+          <h2>创建房间</h2>
+          <p class="muted">创建后获得 6 位房间号与 4 位口令，发给对方加入。</p>
+          <button class="btn primary" :disabled="phase === 'creating'" @click="createRoom">
+            {{ phase === 'creating' ? '创建中…' : '创建房间' }}
+          </button>
         </div>
 
-        <p v-if="typing" class="typing">对方正在输入…</p>
+        <div class="join-col">
+          <h2>加入房间</h2>
+          <label class="field">
+            <span>房间号</span>
+            <input v-model="joinRoomId" class="text-input" maxlength="6" placeholder="6 位数字" />
+          </label>
+          <label class="field">
+            <span>口令</span>
+            <input v-model="joinPasscode" class="text-input" maxlength="4" placeholder="4 位数字" />
+          </label>
+          <button class="btn primary" :disabled="phase === 'joining'" @click="onJoin">
+            {{ phase === 'joining' ? '加入中…' : '加入房间' }}
+          </button>
+        </div>
+      </div>
+
+      <p v-if="errorMessage" class="error">{{ errorMessage }}</p>
+      <p class="muted ice-note">
+        ICE 配置：{{ iceConfig?.turnConfigured ? '已启用 TURN 中继' : '仅公共 STUN（本机/局域网可直连）' }}
+        ；信令状态：{{ signalingStatus }}
+      </p>
+    </div>
+
+    <!-- 房间内：聊天 -->
+    <div v-else class="card room-card">
+      <header class="room-header">
+        <div class="room-meta">
+          <h2>房间 {{ roomId }}</h2>
+          <span class="muted">口令 {{ passcode }} · 对端 {{ peerId ? peerId.slice(0, 8) : '等待中' }}</span>
+        </div>
+        <span class="conn-badge" :class="badge.cls"><i class="dot"></i>{{ badge.text }}</span>
+        <button class="btn ghost" @click="leaveRoom">离开</button>
+      </header>
+
+      <p v-if="phaseHint" class="phase-hint">{{ phaseHint }}</p>
+      <p v-if="errorMessage" class="error">{{ errorMessage }}</p>
+
+      <div ref="listEl" class="msg-list">
+        <div v-for="m in messages" :key="m.id" class="bubble-row" :class="m.self ? 'is-self' : 'is-peer'">
+          <div class="bubble" :class="m.self ? 'self-bubble' : 'peer-bubble'">
+            <p class="bubble-text">{{ m.text }}</p>
+            <button v-if="m.status === 'failed'" class="retry-btn" @click="retryMessage(m)">发送失败，点击重试</button>
+            <span v-else-if="m.self && m.status === 'sending'" class="bubble-status">发送中…</span>
+            <span v-else-if="m.self && m.status === 'sent'" class="bubble-status sent">已送达</span>
+          </div>
+        </div>
+        <p v-if="messages.length === 0" class="muted empty-hint">暂无消息，连接建立后即可互发文本。</p>
       </div>
 
       <div class="input-area">
         <textarea
           v-model="input"
           class="msg-input"
-          :maxlength="MAX_LEN"
-          rows="3"
-          placeholder="输入消息…（≤2000 字）"
+          rows="2"
+          placeholder="输入消息，Enter 发送 · Shift+Enter 换行"
+          :disabled="!canSend"
           @keydown="onKeydown"
         ></textarea>
-        <button class="send-btn" :disabled="!input.trim()" @click="onSend">发送</button>
+        <button class="btn primary send-btn" :disabled="!input.trim() || !canSend" @click="onSend">发送</button>
       </div>
-      <p class="input-foot" :class="{ over: input.length >= MAX_LEN }">{{ input.length }} / {{ MAX_LEN }}  Enter 发送 · Shift+Enter 换行</p>
-    </section>
-
-    <!-- 右：AI 助手 -->
-    <aside class="panel ai-panel">
-      <h3 class="panel-title">AI 助手</h3>
-
-      <p class="setting-label">人设</p>
-      <select v-model="persona" class="text-input">
-        <option v-for="p in personas" :key="p" :value="p">{{ p }}</option>
-      </select>
-
-      <p class="setting-label">快捷技能</p>
-      <div class="skill-grid">
-        <button v-for="s in skills" :key="s" class="skill-btn" @click="runSkill(s)">{{ s }}</button>
-      </div>
-
-      <div v-if="aiDraft" class="ai-draft">
-        <p class="ai-draft-text">{{ aiDraft }}</p>
-      </div>
-      <div v-else class="ai-notice">
-        AI 回复默认仅自己可见，点击“插入聊天”才会发送给对方
-      </div>
-
-      <button class="insert-btn" :disabled="!aiDraft" @click="insertToChat">插入聊天</button>
-    </aside>
-  </div>
+      <p v-if="!canSend" class="muted input-hint">DataChannel 尚未就绪，连接建立后可发送；断线会自动重连。</p>
+    </div>
+  </section>
 </template>
 
 <style scoped>
 .chat-page {
-  display: grid;
-  grid-template-columns: 260px minmax(0, 1fr) 300px;
-  gap: 16px;
-  height: calc(100vh - 128px);
-  min-height: 560px;
-}
-
-.panel {
-  background: #fff;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 20px;
   display: flex;
   flex-direction: column;
-  min-height: 0;
+  gap: 16px;
 }
-
-.panel-title {
-  margin: 0 0 16px;
+.join-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  margin: 16px 0;
+}
+.join-col {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: var(--pale);
+}
+.join-col h2 {
+  margin: 0;
   font-size: 16px;
   color: var(--navy);
 }
-
-/* 会话列表 */
-.conv-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  overflow-y: auto;
+.field {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-}
-
-.conv-item {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px;
-  border-radius: 10px;
-  border: 1px solid transparent;
-  cursor: pointer;
-}
-
-.conv-item.active {
-  background: var(--pale);
-  border-color: var(--border);
-}
-
-.mini-avatar {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background: var(--pale);
-  border: 1px solid var(--border);
-  color: var(--navy);
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  gap: 6px;
   font-size: 13px;
+  color: #4a5568;
 }
-
-.conv-meta {
+.text-input {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 15px;
+  font-family: inherit;
+}
+.text-input:focus {
+  outline: none;
+  border-color: var(--blue);
+}
+.btn.primary {
+  background: var(--blue);
+  color: #fff;
+  border: 0;
+  border-radius: 8px;
+  padding: 10px 16px;
+  font-size: 14px;
+  cursor: pointer;
+  font-family: inherit;
+}
+.btn.primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.btn.ghost {
+  background: #fff;
+  border: 1px solid var(--border);
+  color: var(--gray);
+  border-radius: 8px;
+  padding: 8px 14px;
+  cursor: pointer;
+  font-family: inherit;
+}
+.ice-note {
+  margin-top: 8px;
+}
+.room-card {
   display: flex;
   flex-direction: column;
-  gap: 3px;
-}
-
-.conv-name {
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--navy);
-}
-
-.conv-time {
-  font-size: 12px;
-  color: #8a94a6;
-}
-
-/* 消息区 */
-.msg-panel {
+  min-height: 560px;
   padding: 0;
+  overflow: hidden;
 }
-
-.msg-header {
+.room-header {
   display: flex;
   align-items: center;
   gap: 14px;
-  padding: 18px 22px;
+  padding: 16px 22px;
   border-bottom: 1px solid var(--border);
 }
-
-.peer-name {
+.room-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.room-meta h2 {
   margin: 0;
-  font-size: 18px;
+  font-size: 17px;
   color: var(--navy);
 }
-
 .conn-badge {
+  margin-left: auto;
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -399,86 +267,84 @@ onUnmounted(() => {
   padding: 6px 12px;
   border-radius: 999px;
 }
-
 .conn-badge .dot {
   width: 7px;
   height: 7px;
   border-radius: 50%;
   background: currentColor;
 }
-
 .badge-direct {
   background: #e6f4e7;
   color: #3f8f46;
 }
-
 .badge-relay {
   background: #fdf0e3;
   color: var(--orange);
 }
-
 .badge-connecting {
   background: var(--light);
   color: var(--blue);
 }
-
+.badge-reconnecting {
+  background: #fdf0e3;
+  color: var(--orange);
+}
 .badge-offline {
   background: #fbe5e5;
   color: #c0392b;
 }
-
+.phase-hint {
+  margin: 0;
+  padding: 10px 22px 0;
+  font-size: 13px;
+  color: var(--blue);
+}
 .msg-list {
   flex: 1;
   overflow-y: auto;
-  padding: 22px;
+  padding: 20px 22px;
   background: #fbfcfe;
+  min-height: 320px;
 }
-
 .bubble-row {
   display: flex;
-  margin-bottom: 14px;
+  margin-bottom: 12px;
 }
-
 .bubble-row.is-peer {
   justify-content: flex-start;
 }
-
 .bubble-row.is-self {
   justify-content: flex-end;
 }
-
 .bubble {
   max-width: 72%;
-  padding: 12px 16px;
+  padding: 10px 15px;
   border-radius: 12px;
 }
-
 .peer-bubble {
   background: #d9e8f8;
   border-bottom-left-radius: 4px;
 }
-
 .self-bubble {
   background: #d9efd2;
   border-bottom-right-radius: 4px;
 }
-
 .bubble-text {
   margin: 0;
   font-size: 14px;
   line-height: 1.7;
-  color: #2d3748;
   white-space: pre-wrap;
   word-break: break-word;
 }
-
 .bubble-status {
   display: block;
   margin-top: 4px;
   font-size: 12px;
   color: #6b7a90;
 }
-
+.bubble-status.sent {
+  color: #3f8f46;
+}
 .retry-btn {
   margin-top: 6px;
   border: 0;
@@ -489,168 +355,43 @@ onUnmounted(() => {
   padding: 0;
   font-family: inherit;
 }
-
-.typing {
-  margin: 4px 0 0;
-  font-size: 13px;
-  color: #8a94a6;
+.empty-hint {
+  text-align: center;
+  margin-top: 40px;
 }
-
-/* 输入区 */
 .input-area {
   display: flex;
   gap: 12px;
-  padding: 16px 22px 6px;
+  padding: 14px 22px 6px;
   align-items: stretch;
 }
-
 .msg-input {
   flex: 1;
   border: 1px solid var(--border);
   border-radius: 10px;
-  padding: 12px;
+  padding: 10px 12px;
   font-size: 14px;
   font-family: inherit;
   resize: none;
 }
-
 .msg-input:focus {
   outline: none;
   border-color: var(--blue);
 }
-
 .send-btn {
   width: 96px;
-  border: 0;
-  border-radius: 10px;
-  background: var(--blue);
-  color: #fff;
-  font-size: 15px;
-  font-weight: 600;
-  cursor: pointer;
-  font-family: inherit;
 }
-
-.send-btn:hover:not(:disabled) {
-  background: var(--blue-dark);
-}
-
-.send-btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.input-foot {
+.input-hint {
   margin: 0;
-  padding: 0 22px 16px;
+  padding: 0 22px 14px;
   font-size: 12px;
-  color: #8a94a6;
 }
-
-.input-foot.over {
-  color: var(--orange);
-}
-
-/* AI 助手 */
-.setting-label {
-  margin: 16px 0 8px;
-  font-size: 13px;
-  color: #4a5568;
-}
-
-.setting-label:first-of-type {
-  margin-top: 0;
-}
-
-.text-input {
-  width: 100%;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 9px 12px;
-  font-size: 14px;
-  font-family: inherit;
-  background: #fff;
-}
-
-.skill-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-}
-
-.skill-btn {
-  border: 1px solid var(--border);
-  background: #fff;
-  border-radius: 8px;
-  padding: 10px 0;
-  font-size: 13px;
-  color: var(--navy);
-  cursor: pointer;
-  font-family: inherit;
-}
-
-.skill-btn:hover {
-  border-color: var(--blue);
-  color: var(--blue);
-}
-
-.ai-notice {
-  margin-top: 16px;
-  background: #fdf4d8;
-  border: 1px solid #f2dd9c;
-  border-radius: 10px;
-  padding: 14px;
-  font-size: 13px;
-  line-height: 1.7;
-  color: #8a6d2f;
-}
-
-.ai-draft {
-  margin-top: 16px;
-  background: var(--pale);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 14px;
-  max-height: 200px;
-  overflow-y: auto;
-}
-
-.ai-draft-text {
-  margin: 0;
-  font-size: 13px;
-  line-height: 1.7;
-  color: #2d3748;
-}
-
-.insert-btn {
-  margin-top: auto;
-  width: 100%;
-  border: 0;
-  border-radius: 10px;
-  background: var(--blue);
-  color: #fff;
-  padding: 12px 0;
-  font-size: 15px;
-  font-weight: 600;
-  cursor: pointer;
-  font-family: inherit;
-}
-
-.insert-btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-@media (max-width: 980px) {
-  .chat-page {
+@media (max-width: 760px) {
+  .join-grid {
     grid-template-columns: 1fr;
-    height: auto;
   }
-  .panel {
-    min-height: auto;
-  }
-  .msg-list {
-    min-height: 320px;
+  .room-header {
+    flex-wrap: wrap;
   }
 }
 </style>
