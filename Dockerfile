@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 
-FROM node:22-alpine AS build
+FROM node:22-bookworm-slim AS build
 RUN corepack enable && corepack prepare pnpm@9.15.9 --activate
 WORKDIR /app
 
@@ -15,7 +15,7 @@ COPY . .
 RUN pnpm --filter @campusmesh/server build \
  && pnpm --filter @campusmesh/web build
 
-FROM node:22-alpine AS server
+FROM node:22-bookworm-slim AS server
 WORKDIR /app
 ENV NODE_ENV=production
 COPY --from=build /app /app
