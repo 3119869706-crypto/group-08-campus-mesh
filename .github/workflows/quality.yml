@@ -9,6 +9,7 @@ on:
 
 permissions:
   contents: read
+  issues: write
 
 jobs:
   e2e:
@@ -39,9 +40,21 @@ jobs:
       - uses: actions/checkout@v4
       - uses: docker/setup-buildx-action@v3
       - name: Build images
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
         run: |
-          docker build --target server -t campusmesh-server:ci .
-          docker build --target web -t campusmesh-web:ci .
+          set +e
+          docker build --target server -t campusmesh-server:ci . > /tmp/docker-build.log 2>&1
+          s1=$?
+          docker build --target web -t campusmesh-web:ci . >> /tmp/docker-build.log 2>&1
+          s2=$?
+          if [ "$s1" -ne 0 ] || [ "$s2" -ne 0 ]; then
+            tail -120 /tmp/docker-build.log
+            PROBLEM=$(tail -80 /tmp/docker-build.log)
+            gh issue comment 15 --body "Docker build failed (server=$s1, web=$s2):\n\n\`\`\`\n$PROBLEM\n\`\`\`" || true
+            exit 1
+          fi
       - name: Validate compose
         run: docker compose config
       - name: Run server container
