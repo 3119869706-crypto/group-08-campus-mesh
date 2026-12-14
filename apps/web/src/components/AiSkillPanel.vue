@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { SCENES, SKILLS } from '../lib/ai/skills'
+import { SCENES } from '../lib/ai/skills'
 import { useAiSkills } from '../composables/useAiSkills'
+import { skillStore } from '../lib/ai/skill-store'
 import {
   getActivePersona,
   personaStore,
@@ -112,7 +113,7 @@ function onDiscard() {
     <!-- 技能选择 -->
     <div class="skill-grid">
       <button
-        v-for="s in SKILLS"
+        v-for="s in skillStore.skills"
         :key="s.id"
         class="skill-btn"
         :class="{ active: settings.lastSkill === s.id }"
