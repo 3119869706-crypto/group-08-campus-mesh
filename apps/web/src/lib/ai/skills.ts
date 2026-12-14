@@ -98,8 +98,10 @@ export interface BuildMessagesOptions {
   skill: SkillId
   scene: SceneId
   input: string
-  /** 内置人设 id（#13 personas），可选 */
+  /** 内置或自定义人设名称（用于轻量提示） */
   persona?: string
+  /** 自定义人设的 system prompt（#15） */
+  personaPrompt?: string
   /** 用户自定义补充要求，可选 */
   extra?: string
 }
@@ -120,7 +122,8 @@ export function buildSkillMessages(opts: BuildMessagesOptions): ChatMessage[] {
 
   const systemParts = [skill.instruction, scene.systemHint]
   if (langHint) systemParts.push(langHint)
-  if (opts.persona) systemParts.push(`当前人设：${opts.persona}。`)
+  if (opts.personaPrompt?.trim()) systemParts.push(opts.personaPrompt.trim())
+  else if (opts.persona) systemParts.push(`当前人设：${opts.persona}。`)
   if (opts.extra?.trim()) systemParts.push(`用户额外要求：${opts.extra.trim()}`)
 
   return [

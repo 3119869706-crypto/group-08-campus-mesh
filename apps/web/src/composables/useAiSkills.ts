@@ -3,6 +3,7 @@ import type { AiChatRequest } from '@campusmesh/shared'
 import { streamAiChat, AiClientError } from '../lib/ai/ai-client'
 import { loadAiSettings, saveAiSettings } from '../lib/ai/ai-settings'
 import { buildSkillMessages, getScene, getSkill, type SceneId, type SkillId } from '../lib/ai/skills'
+import { getActivePersona } from '../lib/ai/personas'
 
 /**
  * Issue #14：AI 快捷技能的可复用状态与动作。
@@ -45,17 +46,20 @@ export function useAiSkills() {
   }
 
   function buildRequest(): AiChatRequest {
+    const persona = getActivePersona()
     return {
       messages: buildSkillMessages({
         skill: settings.lastSkill,
         scene: settings.lastScene,
         input: input.value,
-        persona: settings.persona || undefined,
+        persona: persona.name,
+        personaPrompt: persona.systemPrompt,
         extra: settings.extra
       }),
-      persona: settings.persona || undefined,
+      persona: persona.id,
+      personaPrompt: persona.systemPrompt,
       model: settings.model || undefined,
-      temperature: settings.temperature,
+      temperature: persona.temperature,
       stream: true
     }
   }

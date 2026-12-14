@@ -37,3 +37,9 @@ data/
 uploads/
 
 .tmp/
+
+# playwright
+test-results/
+playwright-report/
+blob-report/
+

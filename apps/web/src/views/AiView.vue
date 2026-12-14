@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import AiSkillPanel from '../components/AiSkillPanel.vue'
+import PersonaManager from '../components/PersonaManager.vue'
 
 /**
  * Issue #14：AI 快捷技能工作台（翻译 / 润色 / 总结）。
@@ -46,6 +47,8 @@ function onCopy() {
         请在服务端 <code>.env</code> 配置 OpenAI 兼容 Key 后联调。
       </p>
     </div>
+
+    <PersonaManager />
 
     <div class="work-grid">
       <!-- 私聊场景 -->
