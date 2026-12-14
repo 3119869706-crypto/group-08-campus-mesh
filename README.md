@@ -5,24 +5,25 @@
 
 CampusMesh 是一个面向校园场景的轻量 Web 应用：把一对一私密聊天、匿名校园墙、AI 助手、第二课堂活动查询与总结放进同一个网页。无需安装客户端，打开浏览器即可使用。
 
-## 当前状态（2026-12-10）
+## 当前状态（2026-12-14，最终阶段）
 
 | 指标 | 结果 |
 |---|---|
-| main | `663880c`（已合并 #30/#31/#32/#34/#35） |
-| 已合并 PR | 13 个 |
-| Issue | 19 个，18 个关闭（#15 保留到 v0.2） |
-| 服务端测试 | **80 个通过**，覆盖率 **88.83%** |
-| 前端测试 | **27 个通过** |
-| 质量门禁 | lint / typecheck / build / CI `build-test` 全部通过 |
+| 服务端测试 | **97 个通过**，覆盖率 **89.10%** |
+| 前端测试 | **46 个通过** |
+| E2E | **6 个通过**（Playwright：校园墙、二课、人设/技能、双浏览器私聊、身份） |
+| 质量门禁 | lint / typecheck / build / CI `build-test` / Docker build 全部通过 |
+| Issue | 19 个，全部关闭 |
+| 发布 | `v1.0.0` |
 
-> 二课 RSS 与总结生成在 PR #36；合并后 main 为最终答辩版本。
+> AI 人设库：内置 10 个人设，支持 CRUD、默认/当前切换、JSON 导入导出；AI 技能库支持自定义技能 CRUD。
+> 性能基线：20 并发下 health 约 6,000 RPS（P95 6.1ms）、校园墙列表约 6,780 RPS（P95 4.9ms），详见 [docs/nfr-measurement.md](docs/nfr-measurement.md)。
 
 ## 功能特性
 
 - **匿名校园墙**：树洞 / 求助 / 闲置 / 活动 / 感想，支持分页、标签、最新/热度排序、点赞去重、评论回复、举报与敏感词提示。
 - **P2P 私密通讯**：房间号 + 口令建连，WebRTC DataChannel 直传；服务端只转发 SDP/ICE 信令，不存储、不转发私聊消息。消息本地存 IndexedDB。
-- **AI 助手**：SSE 流式对话；翻译 / 润色 / 总结三类技能；人设文本、模型、温度、额外要求本地保存。无 API Key 时返回 503，前端降级为模板。
+- **AI 助手**：SSE 流式对话；内置 10 个人设与翻译/润色/总结技能；人设/技能支持 CRUD、默认/当前切换、JSON 导入导出；无 API Key 时返回 503，前端降级为模板。
 - **二课工具**：抓取校园 RSS 公开活动，归一化并以 6 小时缓存；支持检索、总结生成、编辑与 Markdown 导出；源站失败返回 `stale` 旧数据。
 - **匿名与隐私**：不采集手机号、学号；匿名身份可过期重置；AI Key 只在服务端环境变量中。
 - **数据与交付**：Prisma 7 表（User / WallPost / Comment / Like / Report / Activity / Summary）、Docker Compose、Nginx、GitHub Actions 与 release 工作流。
@@ -78,8 +79,10 @@ docker compose up --build
 ```bash
 pnpm lint          # ESLint
 pnpm typecheck     # tsc + vue-tsc
-pnpm test          # 80 服务端 + 27 前端
-pnpm test:cov      # 覆盖率
+pnpm test          # 97 服务端 + 46 前端
+pnpm test:cov      # 覆盖率（服务端 89.10%）
+pnpm test:e2e      # Playwright E2E（6 个）
+pnpm test:load     # NFR 负载测试（需要先启动服务端）
 pnpm build         # 前后端构建
 ```
 
@@ -156,7 +159,9 @@ campusmesh/
 - [x] AI 网关与技能（#31、#32）
 - [x] Prisma 数据层（#35）
 - [x] 二课 RSS + 总结（#36）
-- [ ] v0.2：完整人设 CRUD（#15）、NFR 压测、Docker 实机验证、E2E
+- [x] 完整人设/技能 CRUD、JSON 导入导出（#15）
+- [x] NFR 负载基线、Docker 构建 CI、双浏览器 E2E
+- [x] v1.0.0 最终发布
 
 ## 文档
 
@@ -165,6 +170,7 @@ campusmesh/
 - [接口文档](docs/api.md)
 - [数据库设计](docs/db.md)
 - [测试计划](docs/testing/TEST-PLAN.md)
+- [NFR 性能基线](docs/nfr-measurement.md)
 - [部署说明](docs/deployment.md)
 - [贡献指南](CONTRIBUTING.md)
 - [变更日志](CHANGELOG.md)
