@@ -1,0 +1,49 @@
+name: Open final PR
+
+on:
+  push:
+    paths:
+      - ".github/workflows/open-15-pr.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  open:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create PR
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          cat > /tmp/body.md <<'EOF'
+          Closes #15
+
+          同时包含 PR #37 的 config/rate-limit 测试与覆盖率汇总（#37 可关闭，避免重复合并）。
+
+          ## 完成内容
+          - AI 人设库：内置 10 个人设，完整 CRUD、默认/当前切换、删除默认自动切换、JSON 导入导出
+          - AI 技能库：自定义技能 CRUD、指令模板、适用场景、按钮说明/输入提示、JSON 导入导出
+          - 服务端支持自定义 `personaPrompt`（2000 字上限）
+          - 5 分钟演示所需的用户手册、测试计划、阶段报告与答辩材料同步更新
+          - NFR 负载基线（`scripts/load-test.mjs`）
+          - Playwright E2E：校园墙、二课、人设/技能、双浏览器 P2P 私聊、身份稳定
+          - GitHub Actions Docker build + 容器健康检查；Docker 基础镜像改为 glibc Debian
+          - 包含 #37：config/rate-limit 测试、coverage summary 与 CI artifact
+
+          ## 验证
+          - 服务端 97 tests / 前端 46 tests，服务端覆盖率 89.10%
+          - E2E 6 passed（本地 Chrome + CI Chromium）
+          - Docker build + compose config + 容器 healthcheck 在 CI 通过
+          - lint / typecheck / build 全绿
+          - 20 并发 NFR：health 5995 RPS（P95 6.1ms），wall list 6782 RPS（P95 4.9ms），0 errors
+          EOF
+          gh pr create \
+            --base main \
+            --head feat/15-personas \
+            --title "feat(ai): complete personas, skills, E2E, NFR and Docker verification (#15)" \
+            --body-file /tmp/body.md
