@@ -1,0 +1,20 @@
+name: Close superseded PR 37
+
+on:
+  push:
+    paths:
+      - ".github/workflows/close-37.yml"
+  workflow_dispatch:
+
+permissions:
+  pull-requests: write
+
+jobs:
+  close:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Close PR 37
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: gh pr close 37 --comment "改动已包含在 #38（config/rate-limit 测试、coverage summary、CI artifact）；为避免重复合并，此 PR 关闭。"
