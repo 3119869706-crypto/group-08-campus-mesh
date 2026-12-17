@@ -1,8 +1,7 @@
 import {
   DEFAULT_AI_SKILL_SETTINGS,
   type AiSkillSettings,
-  type SceneId,
-  type SkillId
+  type SceneId
 } from './skills'
 
 /**
@@ -12,12 +11,8 @@ import {
 
 const STORAGE_KEY = 'campusmesh.ai-skills.settings.v1'
 
-const VALID_SKILLS: SkillId[] = ['translate', 'polish', 'summarize']
 const VALID_SCENES: SceneId[] = ['chat', 'post']
 
-function isSkillId(v: unknown): v is SkillId {
-  return typeof v === 'string' && (VALID_SKILLS as string[]).includes(v)
-}
 function isSceneId(v: unknown): v is SceneId {
   return typeof v === 'string' && (VALID_SCENES as string[]).includes(v)
 }
@@ -27,7 +22,7 @@ export function normalizeSettings(raw: unknown): AiSkillSettings {
   const base: AiSkillSettings = { ...DEFAULT_AI_SKILL_SETTINGS }
   if (!raw || typeof raw !== 'object') return base
   const r = raw as Record<string, unknown>
-  if (isSkillId(r.lastSkill)) base.lastSkill = r.lastSkill
+  if (typeof r.lastSkill === 'string' && r.lastSkill.trim()) base.lastSkill = r.lastSkill.slice(0, 80)
   if (isSceneId(r.lastScene)) base.lastScene = r.lastScene
   if (typeof r.persona === 'string') base.persona = r.persona.slice(0, 60)
   if (typeof r.model === 'string') base.model = r.model.slice(0, 80)

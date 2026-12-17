@@ -48,7 +48,13 @@ export function validateAndPrepare(req: AiChatRequest): { messages: ChatMessage[
     cleaned.push({ role: m.role, content: m.content })
   }
 
-  const persona = getPersona(req.persona)
+  const customPrompt = typeof req.personaPrompt === 'string' ? req.personaPrompt.trim() : ''
+  if (customPrompt.length > 2000) {
+    throw new AiServiceError('INVALID_REQUEST', 'personaPrompt 最多 2000 字')
+  }
+  const persona = customPrompt
+    ? { id: 'custom', label: '自定义人设', systemPrompt: customPrompt }
+    : getPersona(req.persona)
   const hasSystem = cleaned.some((m) => m.role === 'system')
   const messages: ChatMessage[] = hasSystem
     ? cleaned

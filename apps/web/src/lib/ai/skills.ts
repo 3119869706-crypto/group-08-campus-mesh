@@ -6,9 +6,10 @@ import type { ChatMessage } from '@campusmesh/shared'
  * 真实模型调用统一走 #13 的 POST /api/v1/ai/chat（SSE）。
  */
 
-export type SkillId = 'translate' | 'polish' | 'summarize'
-
 export type SceneId = 'chat' | 'post'
+
+/** 内置 + 自定义技能 id（#15 支持自定义技能） */
+export type SkillId = string
 
 export interface SkillDef {
   id: SkillId
@@ -19,6 +20,9 @@ export interface SkillDef {
   instruction: string
   /** 输入框占位提示 */
   placeholder: string
+  /** 可选：技能绑定场景；为空时使用当前场景（#15） */
+  scene?: SceneId
+  builtin?: boolean
 }
 
 export interface SceneDef {
@@ -96,10 +100,14 @@ export function detectLanguage(text: string): 'zh' | 'en' | 'mixed' {
 
 export interface BuildMessagesOptions {
   skill: SkillId
+  /** 由技能库解析出的完整技能定义；传入后忽略 skill 的内置查找 */
+  skillDef?: SkillDef
   scene: SceneId
   input: string
-  /** 内置人设 id（#13 personas），可选 */
+  /** 内置或自定义人设名称（用于轻量提示） */
   persona?: string
+  /** 自定义人设的 system prompt（#15） */
+  personaPrompt?: string
   /** 用户自定义补充要求，可选 */
   extra?: string
 }
@@ -109,7 +117,7 @@ export interface BuildMessagesOptions {
  * system 消息组合技能指令 + 场景约束 + 可选人设；user 消息为待处理文本。
  */
 export function buildSkillMessages(opts: BuildMessagesOptions): ChatMessage[] {
-  const skill = getSkill(opts.skill)
+  const skill = opts.skillDef ?? getSkill(opts.skill)
   const scene = getScene(opts.scene)
   const langHint =
     opts.skill === 'translate'
@@ -120,7 +128,8 @@ export function buildSkillMessages(opts: BuildMessagesOptions): ChatMessage[] {
 
   const systemParts = [skill.instruction, scene.systemHint]
   if (langHint) systemParts.push(langHint)
-  if (opts.persona) systemParts.push(`当前人设：${opts.persona}。`)
+  if (opts.personaPrompt?.trim()) systemParts.push(opts.personaPrompt.trim())
+  else if (opts.persona) systemParts.push(`当前人设：${opts.persona}。`)
   if (opts.extra?.trim()) systemParts.push(`用户额外要求：${opts.extra.trim()}`)
 
   return [

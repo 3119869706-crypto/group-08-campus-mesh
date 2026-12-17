@@ -2,7 +2,9 @@ import { computed, reactive, ref, watch } from 'vue'
 import type { AiChatRequest } from '@campusmesh/shared'
 import { streamAiChat, AiClientError } from '../lib/ai/ai-client'
 import { loadAiSettings, saveAiSettings } from '../lib/ai/ai-settings'
-import { buildSkillMessages, getScene, getSkill, type SceneId, type SkillId } from '../lib/ai/skills'
+import { buildSkillMessages, getScene, type SceneId, type SkillId } from '../lib/ai/skills'
+import { getDefaultSkill, getSkillById } from '../lib/ai/skill-store'
+import { getActivePersona } from '../lib/ai/personas'
 
 /**
  * Issue #14：AI 快捷技能的可复用状态与动作。
@@ -24,8 +26,8 @@ export function useAiSkills() {
 
   let abortController: AbortController | null = null
 
-  const skill = computed(() => getSkill(settings.lastSkill))
-  const scene = computed(() => getScene(settings.lastScene))
+  const skill = computed(() => getSkillById(settings.lastSkill) ?? getDefaultSkill())
+  const scene = computed(() => getScene(skill.value.scene ?? settings.lastScene))
   const isStreaming = computed(() => status.value === 'streaming')
   const canGenerate = computed(() => input.value.trim().length > 0 && !isStreaming.value)
   const hasDraft = computed(() => draft.value.trim().length > 0)
@@ -45,17 +47,21 @@ export function useAiSkills() {
   }
 
   function buildRequest(): AiChatRequest {
+    const persona = getActivePersona()
     return {
       messages: buildSkillMessages({
-        skill: settings.lastSkill,
-        scene: settings.lastScene,
+        skill: skill.value.id,
+        skillDef: skill.value,
+        scene: skill.value.scene ?? settings.lastScene,
         input: input.value,
-        persona: settings.persona || undefined,
+        persona: persona.name,
+        personaPrompt: persona.systemPrompt,
         extra: settings.extra
       }),
-      persona: settings.persona || undefined,
+      persona: persona.id,
+      personaPrompt: persona.systemPrompt,
       model: settings.model || undefined,
-      temperature: settings.temperature,
+      temperature: persona.temperature,
       stream: true
     }
   }

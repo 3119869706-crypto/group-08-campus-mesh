@@ -1,7 +1,14 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { SCENES, SKILLS } from '../lib/ai/skills'
+import { SCENES } from '../lib/ai/skills'
 import { useAiSkills } from '../composables/useAiSkills'
+import { skillStore } from '../lib/ai/skill-store'
+import {
+  getActivePersona,
+  personaStore,
+  setActivePersona,
+  updatePersona
+} from '../lib/ai/personas'
 
 /**
  * Issue #14：可复用 AI 快捷技能面板。
@@ -37,6 +44,22 @@ ai.setScene(props.scene)
 if (props.initialText) ai.input.value = props.initialText
 
 const { settings, input, draft, status, errorMessage, usage, copied, isStreaming, canGenerate, hasDraft, skill, scene: currentScene } = ai
+
+// Issue #15：人设/温度以本地人设库为准，面板只负责选择与编辑当前人设。
+const activePersona = computed(() => getActivePersona())
+const personaId = computed({
+  get: () => activePersona.value.id,
+  set: (id: string) => {
+    setActivePersona(id)
+    settings.persona = id
+  }
+})
+const personaTemperature = computed({
+  get: () => activePersona.value.temperature,
+  set: (value: number) => {
+    updatePersona(activePersona.value.id, { temperature: Number(value) })
+  }
+})
 
 const statusText = computed(() => {
   switch (status.value) {
@@ -90,7 +113,7 @@ function onDiscard() {
     <!-- 技能选择 -->
     <div class="skill-grid">
       <button
-        v-for="s in SKILLS"
+        v-for="s in skillStore.skills"
         :key="s.id"
         class="skill-btn"
         :class="{ active: settings.lastSkill === s.id }"
@@ -118,16 +141,20 @@ function onDiscard() {
       <summary>技能配置（本地保存）</summary>
       <div class="adv-grid">
         <label class="adv-item">
-          <span>人设</span>
-          <input v-model="settings.persona" class="ai-input" placeholder="留空用默认校园助手" />
+          <span>当前人设</span>
+          <select v-model="personaId" class="ai-input" title="人设可在上方“AI 人设库”中管理">
+            <option v-for="p in personaStore.personas" :key="p.id" :value="p.id">
+              {{ p.avatar }} {{ p.name }}
+            </option>
+          </select>
         </label>
         <label class="adv-item">
           <span>模型</span>
           <input v-model="settings.model" class="ai-input" placeholder="留空用服务端默认" />
         </label>
         <label class="adv-item">
-          <span>温度 {{ settings.temperature.toFixed(1) }}</span>
-          <input v-model.number="settings.temperature" type="range" min="0" max="2" step="0.1" />
+          <span>温度 {{ personaTemperature.toFixed(1) }}</span>
+          <input v-model.number="personaTemperature" type="range" min="0" max="2" step="0.1" />
         </label>
         <label class="adv-item adv-full">
           <span>额外要求</span>

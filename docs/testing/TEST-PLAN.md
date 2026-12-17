@@ -46,7 +46,41 @@
 pnpm test:cov
 ```
 
-报告输出到 `coverage/`，CI 中上传为 artifact；低于 40% 时在 PR 中说明原因。
+报告输出到 `apps/server/coverage/`，CI 中按以下两步处理：
+
+1. `node scripts/coverage-summary.mjs` 把 `coverage-summary.json` 渲染成表格写入 `GITHUB_STEP_SUMMARY`，在 Actions 页面直接可见；
+2. `actions/upload-artifact` 上传 `apps/server/coverage/`，保留 7 天。
+
+阈值在 `apps/server/vitest.config.ts` 中声明，低于阈值时 `vitest` 直接失败，PR 无法合并。
+
+### 当前基线（main，2026-12-10）
+
+| 指标 | 覆盖率 | 阈值 |
+|---|---|---|
+| 语句 | 88.64% | 40% |
+| 分支 | 83.43% | 30% |
+| 函数 | 88.57% | 40% |
+| 行 | 88.64% | 40% |
+
+服务端共 11 个测试文件、88 个用例全绿。几个关键模块的实测覆盖率：
+
+| 模块 | 行覆盖率 | 说明 |
+|---|---|---|
+| `src/config/env.ts` | 100% | 默认值、占位符密钥、非法数值回退 |
+| `src/ai/rate-limit.ts` | 100% | 固定窗口限流、窗口滑动、按 key 隔离 |
+| `src/store.ts` | 95.9% | 发帖、点赞、评论、举报自动隐藏、审计 |
+| `src/routes/*` | 92.67% | 鉴权、错误码、幂等 |
+| `src/signaling/*` | 88.05% | 房间生命周期、信令转发 |
+
+### 每人有效用例要求
+
+考核要求每人至少 5 个有效用例。用例必须断言真实行为，例如：
+
+- 断言 HTTP 状态码与错误码字段，而不是只断言 `truthy`
+- 断言副作用（计数、存储内容、审计记录），而不是只断言返回值
+- 断言边界（第 N 次触发上限、窗口过期后恢复）
+
+`expect(true).toBe(true)`、无断言的 `it()`、只断言「不抛错」的用例不计入。
 
 ## 5. 缺陷管理
 

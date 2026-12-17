@@ -150,6 +150,8 @@ export interface ChatMessage {
 export interface AiChatRequest {
   messages: ChatMessage[]
   persona?: string
+  /** Issue #15：自定义人设的 system prompt（最长 2000 字）；仅在 messages 无 system 时注入 */
+  personaPrompt?: string
   model?: string
   temperature?: number
   stream?: boolean
