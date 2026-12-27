@@ -219,6 +219,27 @@ export function listComments(postId: number, includeHidden = false): WallComment
     .sort((a, b) => a.id - b.id)
 }
 
+export function listCommentsPaged(
+  postId: number,
+  page: number,
+  pageSize: number,
+  includeHidden = false
+): PagedResult<WallComment> {
+  const safePage = Math.max(1, page)
+  const safePageSize = Math.max(1, pageSize)
+  const all = listComments(postId, includeHidden)
+  const total = all.length
+  const start = (safePage - 1) * safePageSize
+  const items = all.slice(start, start + safePageSize)
+  return {
+    items,
+    page: safePage,
+    pageSize: safePageSize,
+    total,
+    hasMore: start + items.length < total
+  }
+}
+
 // ============ 举报 #9 ============
 
 const REPORT_THRESHOLD = 3

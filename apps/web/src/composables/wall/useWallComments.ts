@@ -2,12 +2,14 @@ import { ref, type Ref } from 'vue'
 import { type WallComment, type WallPost } from '@campusmesh/shared'
 import { ApiRequestError, fetchComments, postComment } from '../../api'
 
+const COMMENT_PAGE_SIZE = 5
+
 interface WallCommentsDeps {
   anonId: Ref<string>
   showNotice: (msg: string) => void
 }
 
-/** 校园墙评论：展开/收起、按需加载、回复标记与提交，均为组件原有逻辑 */
+/** 校园墙评论：展开/收起、分页加载、回复标记与提交，均为组件原有逻辑 */
 export function useWallComments(deps: WallCommentsDeps) {
   const { anonId, showNotice } = deps
 
@@ -17,21 +19,46 @@ export function useWallComments(deps: WallCommentsDeps) {
   const replyTo = ref<Record<number, number>>({})
   const commentLoading = ref(false)
 
+  // 每个帖子的评论分页进度
+  const commentPages = ref<Record<number, number>>({})
+  const commentHasMore = ref<Record<number, boolean>>({})
+  const loadingMoreComments = ref(false)
+
   async function toggleComments(post: WallPost) {
     if (openPostId.value === post.id) {
       openPostId.value = null
       return
     }
     openPostId.value = post.id
-    if (!commentsMap.value[post.id]) {
+    // 首次展开才请求第一页，之后本地展开不重复请求
+    if (commentPages.value[post.id] === undefined) {
       commentLoading.value = true
       try {
-        commentsMap.value[post.id] = await fetchComments(post.id)
+        const res = await fetchComments(post.id, { page: 1, pageSize: COMMENT_PAGE_SIZE })
+        commentsMap.value[post.id] = res.items
+        commentPages.value[post.id] = 1
+        commentHasMore.value[post.id] = res.hasMore
       } catch (e) {
         showNotice(e instanceof Error ? e.message : '评论加载失败')
       } finally {
         commentLoading.value = false
       }
+    }
+  }
+
+  async function loadMoreComments(post: WallPost) {
+    if (loadingMoreComments.value || !commentHasMore.value[post.id]) return
+    loadingMoreComments.value = true
+    try {
+      const nextPage = (commentPages.value[post.id] ?? 1) + 1
+      const res = await fetchComments(post.id, { page: nextPage, pageSize: COMMENT_PAGE_SIZE })
+      commentsMap.value[post.id] = [...(commentsMap.value[post.id] ?? []), ...res.items]
+      commentPages.value[post.id] = nextPage
+      commentHasMore.value[post.id] = res.hasMore
+    } catch (e) {
+      showNotice(e instanceof Error ? e.message : '评论加载失败')
+    } finally {
+      loadingMoreComments.value = false
     }
   }
 
@@ -76,7 +103,11 @@ export function useWallComments(deps: WallCommentsDeps) {
     commentDrafts,
     replyTo,
     commentLoading,
+    commentPages,
+    commentHasMore,
+    loadingMoreComments,
     toggleComments,
+    loadMoreComments,
     setReply,
     submitComment,
     authorOf

@@ -7,13 +7,14 @@ import {
   detectSensitive,
   getPost,
   getUser,
-  listComments,
+  listCommentsPaged,
   listPosts,
   toggleLike
 } from '../store'
 
 const MAX_POST_LEN = 2000
 const MAX_COMMENT_LEN = 500
+const COMMENT_PAGE_SIZE = 5
 
 function notAuthenticated(reply: FastifyReply) {
   return reply.code(401).send({ code: 'NOT_AUTHENTICATED', message: '请先创建匿名身份' })
@@ -93,8 +94,13 @@ export const wallRoutes: FastifyPluginAsync = async (app) => {
 
   // ---------- 评论 ----------
 
-  app.get<{ Params: { id: string } }>('/wall/posts/:id/comments', async (request) => {
-    return { items: listComments(Number(request.params.id)) }
+  app.get<{
+    Params: { id: string }
+    Querystring: { page?: string; pageSize?: string }
+  }>('/wall/posts/:id/comments', async (request) => {
+    const page = request.query.page ? Number(request.query.page) : 1
+    const pageSize = request.query.pageSize ? Number(request.query.pageSize) : COMMENT_PAGE_SIZE
+    return listCommentsPaged(Number(request.params.id), page, pageSize)
   })
 
   app.post<{

@@ -336,6 +336,44 @@ describe('comments', () => {
     const res = await app.inject({ method: 'GET', url: `/api/v1/wall/posts/${post.id}/comments` })
     expect(res.json().items).toHaveLength(1)
   })
+
+  it('paginates comments', async () => {
+    const anonId = await makeIdentity()
+    const post = await makePost(anonId)
+    for (let i = 0; i < 7; i += 1) {
+      await app.inject({
+        method: 'POST',
+        url: `/api/v1/wall/posts/${post.id}/comments`,
+        payload: { anonId, content: `评论${i}` }
+      })
+    }
+
+    const first = await app.inject({
+      method: 'GET',
+      url: `/api/v1/wall/posts/${post.id}/comments`
+    })
+    const firstBody = first.json()
+    expect(firstBody.items).toHaveLength(5)
+    expect(firstBody.total).toBe(7)
+    expect(firstBody.page).toBe(1)
+    expect(firstBody.hasMore).toBe(true)
+
+    const second = await app.inject({
+      method: 'GET',
+      url: `/api/v1/wall/posts/${post.id}/comments?page=2`
+    })
+    const secondBody = second.json()
+    expect(secondBody.items).toHaveLength(2)
+    expect(secondBody.page).toBe(2)
+    expect(secondBody.hasMore).toBe(false)
+
+    const custom = await app.inject({
+      method: 'GET',
+      url: `/api/v1/wall/posts/${post.id}/comments?page=1&pageSize=2`
+    })
+    expect(custom.json().items).toHaveLength(2)
+    expect(custom.json().hasMore).toBe(true)
+  })
 })
 
 describe('post reports', () => {
