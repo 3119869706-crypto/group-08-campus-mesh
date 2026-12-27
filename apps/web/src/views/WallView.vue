@@ -7,6 +7,7 @@ import WallCompose from '../components/wall/WallCompose.vue'
 import WallToolbar from '../components/wall/WallToolbar.vue'
 import WallPostCard from '../components/wall/WallPostCard.vue'
 import { useNotice } from '../composables/useNotice'
+import { useNow } from '../composables/useNow'
 import { useWallIdentity } from '../composables/wall/useWallIdentity'
 import { useWallPosts } from '../composables/wall/useWallPosts'
 import { useWallComments } from '../composables/wall/useWallComments'
@@ -52,7 +53,10 @@ const {
   commentDrafts,
   replyTo,
   commentLoading,
+  commentHasMore,
+  loadingMoreComments,
   toggleComments,
+  loadMoreComments,
   setReply,
   submitComment,
   authorOf
@@ -69,8 +73,11 @@ const { reportTarget, reportReason, reportReasons, openReport, submitReport } = 
 
 // ---------- 工具 ----------
 
+// 每 30 秒更新，驱动所有相对时间自动刷新
+const now = useNow(30000)
+
 function timeAgo(iso: string): string {
-  const diff = Date.now() - Date.parse(iso)
+  const diff = now.value - Date.parse(iso)
   const minute = Math.floor(diff / 60000)
   if (minute < 1) return '刚刚'
   if (minute < 60) return `${minute} 分钟前`
@@ -129,11 +136,14 @@ onMounted(init)
         :open="openPostId === post.id"
         :comments="commentsMap[post.id] ?? []"
         :comment-loading="commentLoading"
+        :has-more-comments="commentHasMore[post.id] ?? false"
+        :loading-more-comments="loadingMoreComments"
         :reply-to-id="replyTo[post.id]"
         :time-ago="timeAgo"
         :author-of="authorOf"
         @toggle-like="toggleLike"
         @toggle-comments="toggleComments"
+        @load-more-comments="loadMoreComments"
         @report-post="(id: number) => openReport('post', id)"
         @report-comment="(id: number) => openReport('comment', id)"
         @set-reply="setReply"
