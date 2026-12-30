@@ -1,4 +1,5 @@
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { fileURLToPath } from 'node:url'
 import sharp from 'sharp'
 
 vi.mock('tesseract.js', () => ({
@@ -11,6 +12,7 @@ vi.mock('tesseract.js', () => ({
 }))
 
 import {
+  canonicalCourseTitle,
   detectGreenCells,
   extractTimetableCourses,
   mergeOcrCourses,
@@ -19,6 +21,14 @@ import {
   terminateOcrWorker,
   weekdayFromX
 } from '../src/schedule/ocr'
+
+beforeEach(() => {
+  vi.stubEnv('OCR_ENGINE', 'tesseract')
+})
+
+afterEach(() => {
+  vi.unstubAllEnvs()
+})
 
 describe('schedule OCR geometry', () => {
   it('maps screenshot x positions to weekdays', () => {
@@ -89,6 +99,35 @@ describe('timetable pipeline', () => {
     await terminateOcrWorker()
   })
 
+  it('uses the optional RapidOCR helper when it is configured', async () => {
+    vi.stubEnv('OCR_ENGINE', 'auto')
+    vi.stubEnv(
+      'RAPIDOCR_SCRIPT',
+      fileURLToPath(new URL('./fixtures/fake-rapidocr.mjs', import.meta.url))
+    )
+    vi.stubEnv('RAPIDOCR_PYTHON', process.execPath)
+    const green = await sharp({
+      create: { width: 80, height: 105, channels: 4, background: { r: 102, g: 254, b: 203, alpha: 1 } }
+    })
+      .png()
+      .toBuffer()
+    const image = await sharp({
+      create: { width: 648, height: 1492, channels: 4, background: { r: 255, g: 255, b: 255, alpha: 1 } }
+    })
+      .composite([{ input: green, left: 41, top: 215 }])
+      .png()
+      .toBuffer()
+    const result = await extractTimetableCourses(image)
+    expect(result.courses[0]).toMatchObject({
+      title: '中国古代经济史',
+      teacher: '陈金凤',
+      location: 'W7303',
+      weekday: 1,
+      startPeriod: 3
+    })
+    await terminateOcrWorker()
+  })
+
   it('returns a warning when the image has no green course cells', async () => {
     const image = await sharp({
       create: { width: 200, height: 200, channels: 4, background: { r: 255, g: 255, b: 255, alpha: 1 } }
@@ -125,6 +164,16 @@ describe('course cell text parsing', () => {
       title: '大学物理实验',
       location: 'L北-523'
     })
+  })
+
+  it('parses RapidOCR-style line output and normalizes 慕课 typos', () => {
+    expect(parseCourseCell('中国古代经济史\nW7303\n陈金凤#1班')).toMatchObject({
+      title: '中国古代经济史',
+      location: 'W7303',
+      teacher: '陈金凤'
+    })
+    expect(canonicalCourseTitle('生态学（票课）')).toBe('生态学（慕课）')
+    expect(canonicalCourseTitle('企业战略管理(募课)')).toBe('企业战略管理（慕课）')
   })
 })
 

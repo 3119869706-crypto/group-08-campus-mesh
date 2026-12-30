@@ -1,0 +1,4 @@
+# Optional higher-accuracy OCR for course timetable screenshots.
+# Install with: python -m pip install -r scripts/ocr/requirements.txt
+rapidocr-onnxruntime>=1.4,<2
+Pillow>=10

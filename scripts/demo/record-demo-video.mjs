@@ -8,6 +8,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '.
 const media = process.env.DEMO_MEDIA_DIR || path.resolve(root, '..', 'demo-media')
 const raw = path.join(media, 'raw')
 const frames = path.join(media, 'chat-frames')
+const timetable = process.env.DEMO_TIMETABLE || path.resolve(root, '..', 'timetable-sample.jpg')
 rmSync(raw, { recursive: true, force: true })
 rmSync(frames, { recursive: true, force: true })
 mkdirSync(raw, { recursive: true })
@@ -83,13 +84,6 @@ await record('wall', async (page) => {
 
 // 02 二课（稳定演示：内置样例活动）
 await record('activities', async (page) => {
-  await page.route('**/api/v1/activities', (route) =>
-    route.fulfill({
-      status: 200,
-      contentType: 'application/json',
-      body: JSON.stringify({ items: [], total: 0, stale: false, fetchedAt: new Date().toISOString() })
-    })
-  )
   await page.goto('http://127.0.0.1:5173/activities', { waitUntil: 'networkidle' })
   await page.waitForTimeout(1200)
   const second = page.locator('.cat-item').nth(1)
@@ -107,6 +101,32 @@ await record('activities', async (page) => {
     await page.waitForTimeout(1500)
   }
 })
+
+// 03 日程：OCR 预览、导入、AI 推荐
+if (existsSync(timetable)) {
+  await record('schedule', async (page) => {
+    await page.goto('http://127.0.0.1:5173/schedule', { waitUntil: 'networkidle' })
+    await page.waitForTimeout(1300)
+    await page.setInputFiles('input[type=file]', timetable)
+    await page.waitForSelector('.ocr-table', { timeout: 120000 })
+    await page.waitForTimeout(1500)
+    const importBtn = page.getByRole('button', { name: /导入 \d+ 门课程/ })
+    await flash(importBtn)
+    await importBtn.click()
+    await page.waitForTimeout(1300)
+    const generate = page.getByRole('button', { name: '生成推荐' })
+    await page.waitForTimeout(1000)
+    await flash(generate)
+    await generate.click()
+    await page.waitForTimeout(1800)
+    const add = page.locator('.recommendation-card .mini-btn').first()
+    if (await add.count()) {
+      await flash(add)
+      await add.click()
+      await page.waitForTimeout(900)
+    }
+  })
+}
 
 // 03 AI 人设/技能
 await record('ai', async (page) => {
