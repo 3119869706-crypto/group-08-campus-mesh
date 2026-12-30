@@ -3,6 +3,7 @@ import WallView from './views/WallView.vue'
 import ChatView from './views/ChatView.vue'
 import AiView from './views/AiView.vue'
 import ActivitiesView from './views/ActivitiesView.vue'
+import ScheduleView from './views/ScheduleView.vue'
 
 const router = createRouter({
   history: createWebHistory(),
@@ -11,7 +12,8 @@ const router = createRouter({
     { path: '/wall', name: 'wall', component: WallView },
     { path: '/chat', name: 'chat', component: ChatView },
     { path: '/ai', name: 'ai', component: AiView },
-    { path: '/activities', name: 'activities', component: ActivitiesView }
+    { path: '/activities', name: 'activities', component: ActivitiesView },
+    { path: '/schedule', name: 'schedule', component: ScheduleView }
   ]
 })
 

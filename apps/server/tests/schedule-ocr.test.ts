@@ -1,0 +1,97 @@
+import { describe, expect, it } from 'vitest'
+import {
+  detectGreenCells,
+  mergeOcrCourses,
+  parseCourseCell,
+  periodsFromY,
+  weekdayFromX
+} from '../src/schedule/ocr'
+
+describe('schedule OCR geometry', () => {
+  it('maps screenshot x positions to weekdays', () => {
+    expect(weekdayFromX(80, 648)).toBe(1)
+    expect(weekdayFromX(250, 648)).toBe(3)
+    expect(weekdayFromX(605, 648)).toBe(7)
+    expect(weekdayFromX(10, 648)).toBeUndefined()
+  })
+
+  it('maps standard period bands', () => {
+    expect(periodsFromY(106, 211, 1492)).toEqual({ startPeriod: 1, endPeriod: 2 })
+    expect(periodsFromY(215, 320, 1492)).toEqual({ startPeriod: 3, endPeriod: 3 })
+    expect(periodsFromY(323, 429, 1492)).toEqual({ startPeriod: 4, endPeriod: 4 })
+    expect(periodsFromY(432, 501, 1492)).toEqual({ startPeriod: 5, endPeriod: 5 })
+    expect(periodsFromY(528, 633, 1492)).toEqual({ startPeriod: 6, endPeriod: 7 })
+    expect(periodsFromY(637, 742, 1492)).toEqual({ startPeriod: 8, endPeriod: 9 })
+    expect(periodsFromY(745, 820, 1492)).toEqual({ startPeriod: 10, endPeriod: 11 })
+  })
+
+  it('detects green course cells and ignores white/blue areas', () => {
+    const width = 100
+    const height = 100
+    const rgba = new Uint8Array(width * height * 4)
+    for (let i = 0; i < rgba.length; i += 4) {
+      rgba[i] = 255
+      rgba[i + 1] = 255
+      rgba[i + 2] = 255
+      rgba[i + 3] = 255
+    }
+    for (let y = 30; y < 90; y += 1) {
+      for (let x = 30; x < 90; x += 1) {
+        const i = (y * width + x) * 4
+        rgba[i] = 102
+        rgba[i + 1] = 254
+        rgba[i + 2] = 203
+      }
+    }
+    const cells = detectGreenCells(rgba, width, height)
+    expect(cells).toHaveLength(1)
+    expect(cells[0]).toMatchObject({ x: 30, y: 30, width: 60, height: 60 })
+  })
+})
+
+describe('course cell text parsing', () => {
+  it('separates title, room and teacher/class', () => {
+    const parsed = parseCourseCell('中 国 古 代 经 济\n史\n(W7303)\n陈 金 凤 #1 班')
+    expect(parsed).toEqual({
+      title: '中国古代经济史',
+      location: 'W7303',
+      teacher: '陈金凤'
+    })
+  })
+
+  it('keeps theory suffix and finds the room after it', () => {
+    const parsed = parseCourseCell('数 据 采 集 与 预 处 理 技 术\n(理论)\n(W2403)\n24级数据科学与大数据技术2班')
+    expect(parsed?.title).toBe('数据采集与预处理技术(理论)')
+    expect(parsed?.location).toBe('W2403')
+    expect(parsed?.teacher).toBeUndefined()
+  })
+
+  it('handles cells without teacher or room gracefully', () => {
+    expect(parseCourseCell('')).toBeNull()
+    expect(parseCourseCell('大 学 物 理 实 验\n(L北-523)\n')).toMatchObject({
+      title: '大学物理实验',
+      location: 'L北-523'
+    })
+  })
+})
+
+describe('OCR row merging', () => {
+  it('merges adjacent rows of the same course', () => {
+    const base = { weeks: '1-18', weekday: 1, title: '中国古代经济史', location: 'W7303', teacher: '陈金凤' }
+    const merged = mergeOcrCourses([
+      { ...base, startPeriod: 3, endPeriod: 3 },
+      { ...base, startPeriod: 4, endPeriod: 4 },
+      { ...base, startPeriod: 5, endPeriod: 5 }
+    ])
+    expect(merged).toHaveLength(1)
+    expect(merged[0]).toMatchObject({ startPeriod: 3, endPeriod: 5 })
+  })
+
+  it('keeps different courses separate', () => {
+    const merged = mergeOcrCourses([
+      { weeks: '1-18', weekday: 1, title: 'A', startPeriod: 6, endPeriod: 7 },
+      { weeks: '1-18', weekday: 1, title: 'B', startPeriod: 8, endPeriod: 9 }
+    ])
+    expect(merged).toHaveLength(2)
+  })
+})

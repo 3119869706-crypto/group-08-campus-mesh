@@ -167,6 +167,7 @@ export function mapJxMediaRows(rows: JxMediaRow[], fetchedAt: string): ActivityI
       title,
       description,
       startTime,
+      endTime: toIso(row.activityEndTime),
       location: text(row.activityLocation) || undefined,
       sourceUrl,
       categories: categories.length ? categories : ['二课活动'],

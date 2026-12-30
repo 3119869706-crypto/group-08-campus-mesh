@@ -6,13 +6,14 @@ import { authRoutes } from './routes/auth'
 import { wallRoutes } from './routes/wall'
 import { moderationRoutes } from './routes/moderation'
 import { activityRoutes } from './routes/activities'
+import { scheduleRoutes } from './routes/schedule'
 import { createAiRoutes } from './ai/ai.routes'
 import { loadAiConfig } from './config/env'
 import { signalingRoutes } from './signaling/ws'
 import { createWebrtcConfigRoutes, readTurnConfigFromEnv, type TurnConfig } from './routes/webrtc-config'
 
 export function buildApp(options: { turn?: TurnConfig } = {}) {
-  const app = Fastify({ logger: false })
+  const app = Fastify({ logger: false, bodyLimit: 12 * 1024 * 1024 })
   app.register(cors, { origin: true })
   app.register(websocket)
   app.register(healthRoutes, { prefix: '/api/v1' })
@@ -20,6 +21,7 @@ export function buildApp(options: { turn?: TurnConfig } = {}) {
   app.register(wallRoutes, { prefix: '/api/v1' })
   app.register(moderationRoutes, { prefix: '/api/v1' })
   app.register(activityRoutes, { prefix: '/api/v1' })
+  app.register(scheduleRoutes, { prefix: '/api/v1' })
   app.register(createAiRoutes(loadAiConfig()), { prefix: '/api/v1' })
   app.register(createWebrtcConfigRoutes(options.turn ?? readTurnConfigFromEnv()), { prefix: '/api/v1' })
   app.register(signalingRoutes)

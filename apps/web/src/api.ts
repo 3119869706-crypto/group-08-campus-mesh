@@ -11,6 +11,11 @@ import type {
   SensitiveResult,
   SummaryRequest,
   SummaryResponse,
+  ScheduleOcrResponse,
+  ScheduleRecommendationRequest,
+  ScheduleRecommendationResponse,
+  ScheduleWeeklyPlanRequest,
+  ScheduleWeeklyPlanResponse,
   WallComment,
   WallPost
 } from '@campusmesh/shared'
@@ -171,6 +176,36 @@ export function fetchActivitiesApi(q?: string): Promise<ActivityListResponse> {
 /** Issue #17：生成二课总结（模板降级） */
 export function generateSummaryApi(payload: SummaryRequest): Promise<SummaryResponse> {
   return request<SummaryResponse>('/activities/summaries', {
+    method: 'POST',
+    body: JSON.stringify(payload)
+  })
+}
+
+// ---------- 我的日程 ----------
+
+/** 课表截图 OCR；返回可编辑的课程预览，不写入数据库。 */
+export function ocrTimetableApi(image: string): Promise<ScheduleOcrResponse> {
+  return request<ScheduleOcrResponse>('/schedule/ocr', {
+    method: 'POST',
+    body: JSON.stringify({ image })
+  })
+}
+
+/** 根据兴趣与当前空档推荐二课活动；后端 AI 不可用时自动使用规则推荐。 */
+export function recommendActivitiesApi(
+  payload: ScheduleRecommendationRequest
+): Promise<ScheduleRecommendationResponse> {
+  return request<ScheduleRecommendationResponse>('/schedule/recommendations', {
+    method: 'POST',
+    body: JSON.stringify(payload)
+  })
+}
+
+/** 生成周计划建议。 */
+export function generateWeeklyPlanApi(
+  payload: ScheduleWeeklyPlanRequest
+): Promise<ScheduleWeeklyPlanResponse> {
+  return request<ScheduleWeeklyPlanResponse>('/schedule/weekly-plan', {
     method: 'POST',
     body: JSON.stringify(payload)
   })
