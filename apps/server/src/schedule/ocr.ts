@@ -1,4 +1,7 @@
+import { spawn } from 'node:child_process'
+import { existsSync } from 'node:fs'
 import { createRequire } from 'node:module'
+import path from 'node:path'
 import sharp from 'sharp'
 import { createWorker, type Worker } from 'tesseract.js'
 import type { OcrCourse, ScheduleOcrResponse } from '@campusmesh/shared'
@@ -160,43 +163,62 @@ export function normalizeOcrText(raw: string): string[] {
 export function parseCourseCell(raw: string): { title: string; teacher?: string; location?: string } | null {
   const lines = normalizeOcrText(raw)
   if (!lines.length) return null
-  const joined = lines.join('')
-  // OCR 经常把英文圆括号识别成中文括号/书名号/花括号，这里统一兜底。
-  const locationPattern = /[（(《〈{]([A-Za-z0-9\u4e00-\u9fa5-]*\d{2,}[A-Za-z]?)[)）》〉}]/g
-  const matches = [...joined.matchAll(locationPattern)]
+
+  // 教室行：RapidOCR 常把房间号单独成行；Tesseract 可能带括号。
+  const roomPattern = /^(?:[（(《〈{])?([A-Za-z]?\d{3,}[A-Za-z]?|[A-Za-z]?[北东南西]-?\d{2,}|L?北-\d{2,})(?:[)）》〉}])?$/
   let location: string | undefined
-  let locationIndex = -1
-  let locationLength = 0
-  if (matches.length) {
-    const match = matches[matches.length - 1]
-    location = match[1]
-    locationIndex = match.index ?? 0
-    locationLength = match[0].length
-  } else {
-    // 房间号没有括号时，退化为识别“W2403 / X4313a / 北-523”这种独立编码。
-    const code = [...joined.matchAll(/([A-Za-z]?\d{3,}[A-Za-z]?|[北东南西]-?\d{2,})/g)]
-    if (code.length) {
-      const match = code[code.length - 1]
+  let locationLine = -1
+  lines.forEach((line, index) => {
+    const match = line.match(roomPattern)
+    if (match) {
       location = match[1]
-      locationIndex = match.index ?? 0
-      locationLength = match[0].length
+      locationLine = index
     }
-  }
+  })
+
+  // 没找到独立教室行时，再扫描一行中的括号房间号。
   if (!location) {
-    const title = joined.replace(/[#＃].*$/, '').trim()
-    if (!title) return null
-    return { title }
+    const joined = lines.join('')
+    const match = joined.match(/[（(《〈{]([A-Za-z]?\d{3,}[A-Za-z]?|[A-Za-z]?[北东南西]-?\d{2,})[)）》〉}]/)
+    if (match) location = match[1]
   }
-  const title = joined.slice(0, locationIndex).trim()
-  if (!title) return null
-  const rest = joined.slice(locationIndex + locationLength)
-  const teacherMatch = rest.match(/^(?:教工)?([\u4e00-\u9fa5]{2,5})[#＃]/)
+
+  const teacherLine = lines.find((line) => /(?:教工)?[\u4e00-\u9fa5]{2,5}[#＃]/.test(line))
+  const teacherMatch = teacherLine?.match(/(?:教工)?([\u4e00-\u9fa5]{2,5})[#＃]/)
   const teacher = teacherMatch?.[1]
-  return { title, teacher, location: location.toUpperCase() }
+
+  let titleLines = lines
+  if (locationLine >= 0) titleLines = lines.slice(0, locationLine)
+  else if (teacherLine) titleLines = lines.slice(0, lines.indexOf(teacherLine))
+  const title = titleLines
+    .join('')
+    .replace(/[（(《〈{]+$/, '')
+    .trim()
+  if (!title) return null
+  return {
+    title,
+    teacher,
+    location: location ? location.toUpperCase() : undefined
+  }
+}
+
+const TITLE_FIXES: Array<[RegExp, string]> = [
+  [/票课|募课|幕课/g, '慕课'],
+  [/采雌|采雕|采集/g, '采集']
+]
+
+export function canonicalCourseTitle(value: string): string {
+  let title = value
+    .replace(/\(/g, '（')
+    .replace(/\)/g, '）')
+    .replace(/\s+/g, '')
+  for (const [pattern, replacement] of TITLE_FIXES) title = title.replace(pattern, replacement)
+  return title.replace(/[（(《〈{]+$/, '')
 }
 
 export function mergeOcrCourses(courses: OcrCourse[]): OcrCourse[] {
-  const sorted = [...courses].sort(
+  const normalized = courses.map((course) => ({ ...course, title: canonicalCourseTitle(course.title) }))
+  const sorted = [...normalized].sort(
     (a, b) =>
       a.weekday - b.weekday ||
       a.startPeriod - b.startPeriod ||
@@ -220,6 +242,86 @@ export function mergeOcrCourses(courses: OcrCourse[]): OcrCourse[] {
     }
   }
   return merged
+}
+
+function findRapidOcrScript(): string | undefined {
+  const candidates = [
+    process.env.RAPIDOCR_SCRIPT,
+    path.resolve(process.cwd(), 'scripts/ocr/rapidocr_cells.py'),
+    path.resolve(process.cwd(), '../../scripts/ocr/rapidocr_cells.py'),
+    path.resolve(process.cwd(), '../scripts/ocr/rapidocr_cells.py')
+  ].filter((value): value is string => !!value)
+  return candidates.find((candidate) => existsSync(candidate))
+}
+
+/**
+ * Optional higher-accuracy path: RapidOCR (PaddleOCR ONNX) in a short-lived
+ * Python process. If Python/RapidOCR is not installed, caller falls back to
+ * the bundled Tesseract.js path.
+ */
+async function ocrCellsWithRapidOcr(image: Buffer, cells: GreenCell[]): Promise<string[] | null> {
+  const engine = (process.env.OCR_ENGINE ?? 'auto').trim().toLowerCase()
+  if (engine === 'tesseract') return null
+  const script = findRapidOcrScript()
+  if (!script) return null
+  const python = process.env.RAPIDOCR_PYTHON ?? process.env.PYTHON_BIN ?? 'python'
+  return new Promise((resolve) => {
+    let settled = false
+    const finish = (value: string[] | null) => {
+      if (settled) return
+      settled = true
+      clearTimeout(timer)
+      resolve(value)
+    }
+    const child = spawn(python, [script], {
+      stdio: ['pipe', 'pipe', 'pipe'],
+      env: { ...process.env, PYTHONIOENCODING: 'utf-8' },
+      windowsHide: true
+    })
+    const timer = setTimeout(() => {
+      child.kill()
+      finish(null)
+    }, 90_000)
+    let stdout = ''
+    child.stdout.setEncoding('utf8')
+    child.stdout.on('data', (chunk: string) => {
+      stdout += chunk
+    })
+    child.stderr.on('data', () => {
+      // RapidOCR can print model diagnostics to stderr; never forward them.
+    })
+    child.on('error', () => finish(null))
+    child.on('close', (code) => {
+      if (code !== 0) {
+        finish(null)
+        return
+      }
+      try {
+        const parsed = JSON.parse(stdout) as { results?: unknown[] }
+        const results = Array.isArray(parsed.results)
+          ? parsed.results.map((item) => (typeof item === 'string' ? item : ''))
+          : null
+        if (!results || results.length !== cells.length) {
+          finish(null)
+          return
+        }
+        finish(results)
+      } catch {
+        finish(null)
+      }
+    })
+    child.stdin.end(
+      JSON.stringify({
+        image: image.toString('base64'),
+        cells: cells.map((cell) => ({
+          x: cell.x,
+          y: cell.y,
+          width: cell.width,
+          height: cell.height
+        }))
+      })
+    )
+  })
 }
 
 let workerPromise: Promise<Worker> | null = null
@@ -275,7 +377,8 @@ export async function extractTimetableCourses(image: Buffer): Promise<ScheduleOc
   const candidates: OcrCourse[] = []
   const rawChunks: string[] = []
   const warnings: string[] = []
-  for (const cell of cells) {
+  const rapidTexts = await ocrCellsWithRapidOcr(image, cells).catch(() => null)
+  for (const [index, cell] of cells.entries()) {
     const weekday = weekdayFromX(cell.x + cell.width / 2, info.width)
     const periods = periodsFromY(cell.y, cell.y + cell.height, info.height)
     if (!weekday || !periods) {
@@ -283,7 +386,8 @@ export async function extractTimetableCourses(image: Buffer): Promise<ScheduleOc
       continue
     }
     try {
-      const raw = await ocrCell(image, cell)
+      const rapidRaw = rapidTexts?.[index]?.trim()
+      const raw = rapidRaw || (await ocrCell(image, cell))
       rawChunks.push(raw)
       const parsed = parseCourseCell(raw)
       if (!parsed) {
