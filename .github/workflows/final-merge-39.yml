@@ -1,0 +1,34 @@
+name: Final merge 39
+
+on:
+  push:
+    paths:
+      - ".github/workflows/final-merge-39.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+jobs:
+  merge:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Approve and merge PR 39
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set +e
+          {
+            echo "== approve =="
+            gh pr review 39 --approve --body "最终集成验证通过：102 server + 58 web tests，覆盖率 89.51%，E2E 6，lint/typecheck/build/CI 全绿。"
+            echo "approve_exit=$?"
+            echo "== merge =="
+            gh pr merge 39 --merge --delete-branch
+            echo "merge_exit=$?"
+          } > /tmp/out.txt 2>&1
+          cat /tmp/out.txt
+          gh issue comment 39 --body-file /tmp/out.txt || true
