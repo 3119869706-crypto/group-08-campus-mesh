@@ -1,9 +1,22 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
+import sharp from 'sharp'
+
+vi.mock('tesseract.js', () => ({
+  createWorker: vi.fn(async () => ({
+    recognize: vi.fn(async () => ({
+      data: { text: '中 国 古 代 经 济\n史\n(W7303)\n陈 金 凤 #1 班' }
+    })),
+    terminate: vi.fn(async () => undefined)
+  }))
+}))
+
 import {
   detectGreenCells,
+  extractTimetableCourses,
   mergeOcrCourses,
   parseCourseCell,
   periodsFromY,
+  terminateOcrWorker,
   weekdayFromX
 } from '../src/schedule/ocr'
 
@@ -46,6 +59,46 @@ describe('schedule OCR geometry', () => {
     const cells = detectGreenCells(rgba, width, height)
     expect(cells).toHaveLength(1)
     expect(cells[0]).toMatchObject({ x: 30, y: 30, width: 60, height: 60 })
+  })
+})
+
+describe('timetable pipeline', () => {
+  it('detects a green cell, OCRs it and maps its weekday/period', async () => {
+    const green = await sharp({
+      create: { width: 80, height: 105, channels: 4, background: { r: 102, g: 254, b: 203, alpha: 1 } }
+    })
+      .png()
+      .toBuffer()
+    const image = await sharp({
+      create: { width: 648, height: 1492, channels: 4, background: { r: 255, g: 255, b: 255, alpha: 1 } }
+    })
+      .composite([{ input: green, left: 41, top: 215 }])
+      .png()
+      .toBuffer()
+    const result = await extractTimetableCourses(image)
+    expect(result.cellsFound).toBe(1)
+    expect(result.courses).toHaveLength(1)
+    expect(result.courses[0]).toMatchObject({
+      title: '中国古代经济史',
+      teacher: '陈金凤',
+      location: 'W7303',
+      weekday: 1,
+      startPeriod: 3,
+      endPeriod: 3
+    })
+    await terminateOcrWorker()
+  })
+
+  it('returns a warning when the image has no green course cells', async () => {
+    const image = await sharp({
+      create: { width: 200, height: 200, channels: 4, background: { r: 255, g: 255, b: 255, alpha: 1 } }
+    })
+      .png()
+      .toBuffer()
+    const result = await extractTimetableCourses(image)
+    expect(result.courses).toHaveLength(0)
+    expect(result.cellsFound).toBe(0)
+    expect(result.warnings[0]).toContain('课表')
   })
 })
 
