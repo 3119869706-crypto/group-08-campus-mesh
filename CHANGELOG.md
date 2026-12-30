@@ -2,7 +2,7 @@
 
 本文件记录 CampusMesh 的版本变更，格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循语义化版本。
 
-> 版本口径：以 `package.json` 的 `version` 为唯一准绳，仓库 tag 与之对应。当前已发布版本为 **`0.1.0`**（tag `v0.1.0`，2026-12-10）；`0.2.0`、`1.0.0` 为后续计划版本，尚未发布。
+> 版本口径：以 `package.json` 的 `version` 为唯一准绳，仓库 tag 与之对应。当前已发布版本为 **`1.0.0`**（tag `v1.0.0`，2026-12-31）。
 
 ## [Unreleased]
 
@@ -26,6 +26,25 @@
 ### Security
 
 - 私聊消息不落库；LLM 密钥仅服务端持有
+
+## [1.0.0] - 2026-12-31
+
+### Added
+
+- AI 人设/技能库：内置 10 个人设与 3 个技能，支持 CRUD、默认/当前切换、JSON 导入导出
+- 校园墙：点赞本地持久化、评论分页加载、相对时间自动刷新、组件/composable 拆分
+- Playwright E2E（6 个）、NFR 负载基线（`scripts/load-test.mjs`）、GitHub Actions Docker 构建
+- 二课模板总结去重修复与 API 文档校准（DEF-01~05）
+
+### Changed
+
+- 校园墙重构：`WallView` 拆分 composable 与 `components/wall/*` 组件
+- 版本口径统一为 `1.0.0`；README / 测试计划 / 用户手册 / 阶段报告更新
+
+### Fixed
+
+- 模板总结重复填充（DEF-05）
+- 点赞状态刷新丢失、评论分页与时间刷新问题
 
 ## [0.1.0] - 2026-12-10
 
