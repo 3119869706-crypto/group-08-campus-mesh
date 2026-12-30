@@ -103,9 +103,15 @@ export function likePost(id: number, anonId: string): Promise<LikeResult> {
 
 // ---------- 评论 #8 ----------
 
-export async function fetchComments(postId: number): Promise<WallComment[]> {
-  const res = await request<{ items: WallComment[] }>(`/wall/posts/${postId}/comments`)
-  return res.items
+export function fetchComments(
+  postId: number,
+  params: { page: number; pageSize: number }
+): Promise<PagedResult<WallComment>> {
+  const q = new URLSearchParams({
+    page: String(params.page),
+    pageSize: String(params.pageSize)
+  })
+  return request<PagedResult<WallComment>>(`/wall/posts/${postId}/comments?${q.toString()}`)
 }
 
 export function postComment(

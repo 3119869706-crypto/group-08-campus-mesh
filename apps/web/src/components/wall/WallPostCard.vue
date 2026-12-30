@@ -10,6 +10,8 @@ defineProps<{
   open: boolean
   comments: WallComment[]
   commentLoading: boolean
+  hasMoreComments: boolean
+  loadingMoreComments: boolean
   replyToId: number | undefined
   timeAgo: (iso: string) => string
   authorOf: (postId: number, commentId: number) => string
@@ -18,6 +20,7 @@ defineProps<{
 const emit = defineEmits<{
   toggleLike: [post: WallPost]
   toggleComments: [post: WallPost]
+  loadMoreComments: [post: WallPost]
   reportPost: [id: number]
   reportComment: [id: number]
   setReply: [postId: number, commentId: number]
@@ -80,6 +83,16 @@ const emit = defineEmits<{
         @report="(id: number) => emit('reportComment', id)"
         @reply="(id: number) => emit('setReply', post.id, id)"
       />
+
+      <button
+        v-if="hasMoreComments"
+        class="link-btn more-comments"
+        type="button"
+        :disabled="loadingMoreComments"
+        @click="emit('loadMoreComments', post)"
+      >
+        {{ loadingMoreComments ? '加载中…' : '加载更多评论' }}
+      </button>
 
       <div class="comment-compose">
         <label class="visually-hidden" :for="`comment-${post.id}`">写下评论</label>
@@ -172,6 +185,14 @@ const emit = defineEmits<{
   font-size: 13px;
   cursor: pointer;
   padding: 0;
+}
+.link-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.more-comments {
+  display: block;
+  margin: 2px 0 8px;
 }
 .comment-compose textarea {
   width: 100%;
