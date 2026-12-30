@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto'
 import { XMLParser } from 'fast-xml-parser'
 import type { ActivityItem, ActivityListResponse } from '@campusmesh/shared'
+import { fetchJxMediaActivities, resetJxMediaCache, type JxMediaOptions } from './jxmedia'
 
 const DEFAULT_URL = process.env.ACTIVITIES_RSS_URL ?? 'https://jxnu-publish.asia/rss.xml'
 const CACHE_TTL_MS = 6 * 60 * 60 * 1000
@@ -150,15 +151,30 @@ export function parseRss(xml: string, fetchedAt = new Date().toISOString()): Act
   return result.sort((a, b) => b.publishedAt.localeCompare(a.publishedAt))
 }
 
+export type ActivitySource = 'auto' | 'rss' | 'jxmedia'
+
 export interface FetchActivitiesOptions {
   url?: string
   fetchImpl?: typeof fetch
   now?: () => number
   ttlMs?: number
   timeoutMs?: number
+  source?: ActivitySource
+  jxmedia?: JxMediaOptions
 }
 
-export async function fetchActivities(
+export function resolveActivitySource(
+  env: NodeJS.ProcessEnv = process.env,
+  explicit?: ActivitySource
+): 'rss' | 'jxmedia' {
+  const configured = (explicit ?? env.ACTIVITIES_SOURCE ?? 'auto').trim().toLowerCase()
+  if (configured === 'rss') return 'rss'
+  if (configured === 'jxmedia') return 'jxmedia'
+  // auto：配置了登录 token + 学校 ID 时优先真实接口，否则保持 RSS 兼容。
+  return env.JXMEDIA_TOKEN?.trim() && env.JXMEDIA_SCHOOL_ID?.trim() ? 'jxmedia' : 'rss'
+}
+
+export async function fetchRssActivities(
   options: FetchActivitiesOptions = {}
 ): Promise<ActivityListResponse> {
   const now = options.now ?? (() => Date.now())
@@ -207,6 +223,31 @@ export async function fetchActivities(
   }
 }
 
+export async function fetchActivities(
+  options: FetchActivitiesOptions = {}
+): Promise<ActivityListResponse> {
+  const source = resolveActivitySource(process.env, options.source)
+  if (source === 'jxmedia') {
+    try {
+      return await fetchJxMediaActivities({
+        token: options.jxmedia?.token,
+        schoolId: options.jxmedia?.schoolId,
+        fetchImpl: options.jxmedia?.fetchImpl ?? options.fetchImpl,
+        now: options.jxmedia?.now ?? options.now,
+        ttlMs: options.jxmedia?.ttlMs ?? options.ttlMs,
+        timeoutMs: options.jxmedia?.timeoutMs ?? options.timeoutMs,
+        pageSize: options.jxmedia?.pageSize,
+        maxItems: options.jxmedia?.maxItems
+      })
+    } catch {
+      // 真实接口不可用（token 过期/学校配置缺失/站点改动）时回退到公开 RSS；
+      // 不记录 token 或带个人信息的响应。
+    }
+  }
+  return fetchRssActivities(options)
+}
+
 export function resetActivitiesCache(): void {
   cache = null
+  resetJxMediaCache()
 }

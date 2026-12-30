@@ -1,0 +1,37 @@
+[
+  {
+    "activityId": "2138213480747618305",
+    "activityName": "2026年文学院12月寝室安全文明宣传活动",
+    "maintainerName": "文学院",
+    "activityClassifyName": "志愿公益类",
+    "activityStartTime": "2026-12-31 17:58:41",
+    "activityEndTime": "2026-12-31 23:59:38",
+    "activityLocation": "文学院全体学生寝室",
+    "activityMsg": "文学院2026年12月查寝",
+    "createTime": "2026-12-30 18:55:30",
+    "registerStartTime": "2026-12-30 18:55:30",
+    "registerEndTime": "2026-12-31 17:58:35",
+    "activityDegree": "1",
+    "processName": "思想成长类",
+    "studentId": "202426204055",
+    "studentName": "测试学生甲",
+    "studentPhone": "13800000001"
+  },
+  {
+    "activityId": "2138212381760262146",
+    "activityName": "12.29城市建设学院第十届红色建筑模型宣讲活动",
+    "maintainerName": "城市建设学院",
+    "activityClassifyName": "思想成长类",
+    "activityStartTime": "2026-12-31 23:34:49",
+    "activityEndTime": "2027-01-01 23:34:49",
+    "activityLocation": "学生公寓13栋一站式服务大厅",
+    "activityMsg": "红色建筑模型宣讲",
+    "createTime": "2026-12-29 23:34:49",
+    "registerStartTime": "2026-12-29 23:34:49",
+    "registerEndTime": "2026-12-31 23:34:49",
+    "activityDegree": "1",
+    "studentId": "202426204056",
+    "studentName": "测试学生乙",
+    "studentPhone": "13800000002"
+  }
+]

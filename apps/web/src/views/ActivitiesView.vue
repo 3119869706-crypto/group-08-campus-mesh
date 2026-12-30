@@ -1,11 +1,19 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import type { ActivityItem } from '@campusmesh/shared'
 import { fetchActivitiesApi, generateSummaryApi } from '../api'
+import { deriveActivityPoints } from '../lib/activity-points'
+import {
+  ACTIVITY_CATEGORY_FILTERS,
+  classifyActivity,
+  countActivityCategories,
+  type ActivityCategory
+} from '../lib/activity-category'
 
 interface Activity {
   id: string
   name: string
+  category: ActivityCategory
   date: string
   subtitle: string
   title: string
@@ -19,6 +27,7 @@ const fallbackActivities: Activity[] = [
   {
     id: 'volunteer',
     name: '志愿服务',
+    category: '志愿实习',
     date: '10-18',
     subtitle: '社区服务',
     title: '社区志愿服务 · 活动总结',
@@ -31,6 +40,7 @@ const fallbackActivities: Activity[] = [
   {
     id: 'lecture',
     name: '学术讲座',
+    category: '二课活动',
     date: '10-20',
     subtitle: '人工智能前沿',
     title: '人工智能前沿讲座 · 活动总结',
@@ -42,6 +52,7 @@ const fallbackActivities: Activity[] = [
   {
     id: 'sports',
     name: '文体活动',
+    category: '二课活动',
     date: '10-22',
     subtitle: '校园定向越野',
     title: '校园定向越野 · 活动总结',
@@ -53,6 +64,7 @@ const fallbackActivities: Activity[] = [
   {
     id: 'practice',
     name: '社会实践',
+    category: '二课活动',
     date: '10-25',
     subtitle: '暑期成果分享',
     title: '暑期社会实践成果分享 · 活动总结',
@@ -66,6 +78,7 @@ const fallbackActivities: Activity[] = [
 const activities = ref<Activity[]>(fallbackActivities)
 
 const activeId = ref('volunteer')
+const activeCategory = ref<(typeof ACTIVITY_CATEGORY_FILTERS)[number]>('全部')
 const persona = ref('学习助手')
 const style = ref<'正式' | '朴实' | '生动'>('正式')
 const target = ref<number>(800)
@@ -76,6 +89,18 @@ const styleOptions = ['正式', '朴实', '生动'] as const
 const targetOptions = [500, 800, 1200] as const
 
 const current = computed(() => activities.value.find(a => a.id === activeId.value)!)
+const filteredActivities = computed(() =>
+  activeCategory.value === '全部'
+    ? activities.value
+    : activities.value.filter((a) => a.category === activeCategory.value)
+)
+const categoryCounts = computed(() => countActivityCategories(activities.value))
+
+watch(activeCategory, () => {
+  const first = filteredActivities.value[0]
+  if (first) activeId.value = first.id
+})
+
 const draft = computed({
   get: () => current.value.summary,
   set: v => {
@@ -122,11 +147,12 @@ function toActivity(item: ActivityItem): Activity {
   return {
     id: item.id,
     name: item.categories[0] ?? '二课活动',
+    category: classifyActivity(item),
     date,
     subtitle: item.title.slice(0, 16),
     title: item.title,
     meta: meta || '时间待定',
-    points: [],
+    points: deriveActivityPoints(item),
     summary: '',
     generated: false
   }
@@ -181,18 +207,32 @@ function exportMarkdown() {
 <template>
   <div class="page">
     <p v-if="error" class="error">{{ error }}</p>
+    <div class="category-bar" aria-label="活动分类筛选">
+      <span class="category-label">分类筛选</span>
+      <button
+        v-for="cat in ACTIVITY_CATEGORY_FILTERS"
+        :key="cat"
+        class="category-filter"
+        :class="{ active: activeCategory === cat }"
+        :disabled="cat !== '全部' && categoryCounts[cat] === 0"
+        @click="activeCategory = cat"
+      >
+        {{ cat }} <small>{{ categoryCounts[cat] }}</small>
+      </button>
+    </div>
     <!-- 左侧：活动分类 -->
     <aside class="panel side">
       <h3 class="panel-title">二课活动</h3>
       <ul class="cat-list">
         <li
-          v-for="a in activities"
+          v-for="a in filteredActivities"
           :key="a.id"
           class="cat-item"
           :class="{ active: a.id === activeId }"
           @click="select(a.id)"
         >
           <span class="cat-name">{{ a.name }}</span>
+          <span class="cat-kind">{{ a.category }}</span>
           <span class="cat-sub">{{ a.date }} · {{ a.subtitle }}</span>
         </li>
       </ul>
@@ -260,6 +300,51 @@ function exportMarkdown() {
 </template>
 
 <style scoped>
+.category-bar {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+  padding: 13px 18px;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.category-label {
+  margin-right: 5px;
+  color: #8a94a6;
+  font-size: 12.5px;
+}
+
+.category-filter {
+  border: 1px solid #d8e2ef;
+  border-radius: 999px;
+  background: #fff;
+  color: #52627a;
+  padding: 6px 13px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.category-filter small {
+  margin-left: 3px;
+  opacity: 0.72;
+}
+
+.category-filter.active {
+  border-color: var(--blue);
+  background: var(--blue);
+  color: #fff;
+}
+
+.category-filter:disabled {
+  cursor: not-allowed;
+  opacity: 0.42;
+}
+
 .page {
   display: grid;
   grid-template-columns: 240px minmax(0, 1fr) 300px;
@@ -313,6 +398,16 @@ function exportMarkdown() {
 
 .cat-item.active .cat-name {
   color: var(--blue);
+}
+
+.cat-kind {
+  align-self: flex-start;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #eef4ff;
+  color: var(--blue);
+  font-size: 10.5px;
+  line-height: 1.4;
 }
 
 .cat-sub {
