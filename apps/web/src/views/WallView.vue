@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
-import { POST_TAGS } from '@campusmesh/shared'
 import Skeleton from '../components/Skeleton.vue'
 import ErrorState from '../components/ErrorState.vue'
 import EmptyState from '../components/EmptyState.vue'
+import WallCompose from '../components/wall/WallCompose.vue'
+import WallToolbar from '../components/wall/WallToolbar.vue'
+import WallPostCard from '../components/wall/WallPostCard.vue'
 import { useNotice } from '../composables/useNotice'
 import { useWallIdentity } from '../composables/wall/useWallIdentity'
 import { useWallPosts } from '../composables/wall/useWallPosts'
@@ -93,88 +95,21 @@ onMounted(init)
       <p v-if="notice" class="notice-bar" role="status" aria-live="polite">{{ notice }}</p>
 
       <!-- 发帖表单 -->
-      <form class="card compose" aria-label="发布新帖" @submit.prevent="submitPost">
-        <h2>发布到校园墙</h2>
-        <div class="compose-row">
-          <label class="field-label" for="post-tag">分类</label>
-          <select id="post-tag" v-model="formTag">
-            <option v-for="t in POST_TAGS" :key="t" :value="t">{{ t }}</option>
-          </select>
-        </div>
-
-        <label class="field-label" for="post-content">正文</label>
-        <textarea
-          id="post-content"
-          v-model="formContent"
-          maxlength="2000"
-          rows="4"
-          placeholder="说点什么吧……（系统会自动转义，无法注入脚本）"
-          @input="onContentInput"
-        ></textarea>
-
-        <div v-if="liveHits.length" class="sensitive-warn" role="alert">
-          检测到敏感词：
-          <span v-for="(h, i) in liveHits" :key="i">「{{ h.word }}」(位置 {{ h.index }}) </span>
-        </div>
-
-        <div class="compose-footer">
-          <span class="muted">{{ contentLen }}/2000</span>
-          <div class="compose-actions">
-            <input id="post-image" type="file" accept="image/*" class="visually-hidden" @change="onPickImage" />
-            <label for="post-image" class="btn btn-ghost" role="button">添加图片</label>
-            <button v-if="formImage" type="button" class="btn btn-ghost" @click="removeImage">移除图片</button>
-            <button class="btn" type="submit" :disabled="submitting || !formContent.trim()">
-              {{ submitting ? '发布中…' : '发布' }}
-            </button>
-          </div>
-        </div>
-
-        <div v-if="formImage" class="image-preview">
-          <img :src="formImage" alt="待发布图片预览" />
-        </div>
-      </form>
+      <WallCompose
+        v-model:tag="formTag"
+        v-model:content="formContent"
+        :image="formImage"
+        :submitting="submitting"
+        :live-hits="liveHits"
+        :content-len="contentLen"
+        @submit="submitPost"
+        @content-input="onContentInput"
+        @pick-image="onPickImage"
+        @remove-image="removeImage"
+      />
 
       <!-- 筛选与排序工具栏 -->
-      <div class="toolbar card" role="group" aria-label="信息流筛选与排序">
-        <div class="filter-group">
-          <button
-            class="chip"
-            :class="{ active: filterTag === '' }"
-            type="button"
-            @click="filterTag = ''; changeFilter()"
-          >
-            全部
-          </button>
-          <button
-            v-for="t in POST_TAGS"
-            :key="t"
-            class="chip"
-            :class="{ active: filterTag === t }"
-            type="button"
-            @click="filterTag = t; changeFilter()"
-          >
-            {{ t }}
-          </button>
-        </div>
-        <div class="sort-group">
-          <button
-            class="chip"
-            :class="{ active: sort === 'latest' }"
-            type="button"
-            @click="sort = 'latest'; changeFilter()"
-          >
-            最新
-          </button>
-          <button
-            class="chip"
-            :class="{ active: sort === 'hot' }"
-            type="button"
-            @click="sort = 'hot'; changeFilter()"
-          >
-            最热
-          </button>
-        </div>
-      </div>
+      <WallToolbar v-model:filter-tag="filterTag" v-model:sort="sort" @change="changeFilter" />
 
       <!-- 空态 -->
       <EmptyState
@@ -185,96 +120,26 @@ onMounted(init)
       />
 
       <!-- 信息流 -->
-      <article v-for="post in posts" :key="post.id" class="post-card">
-        <div class="post-head">
-          <span class="tag">{{ post.tag }}</span>
-          <span class="muted">{{ post.authorName }} · {{ timeAgo(post.createdAt) }}</span>
-          <button
-            class="icon-btn"
-            type="button"
-            aria-label="举报该帖子"
-            title="举报"
-            @click="openReport('post', post.id)"
-          >
-            ⚑
-          </button>
-        </div>
-
-        <!-- 插值默认转义，防 XSS；绝不使用 v-html -->
-        <p class="post-content">{{ post.content }}</p>
-        <img v-if="post.image" :src="post.image" class="post-image" alt="帖子配图" />
-
-        <div class="post-actions">
-          <button
-            class="action-btn"
-            type="button"
-            :class="{ on: isLiked(post.id) }"
-            :aria-pressed="isLiked(post.id)"
-            @click="toggleLike(post)"
-          >
-            👍 {{ post.likeCount }}
-          </button>
-          <button
-            class="action-btn"
-            type="button"
-            :aria-expanded="openPostId === post.id"
-            @click="toggleComments(post)"
-          >
-            💬 {{ post.commentCount }}
-          </button>
-        </div>
-
-        <!-- 评论区 -->
-        <div v-if="openPostId === post.id" class="comments-panel">
-          <p v-if="commentLoading" class="muted">评论加载中…</p>
-          <p v-else-if="!(commentsMap[post.id]?.length)" class="muted">还没有评论，来抢沙发</p>
-
-          <div
-            v-for="c in commentsMap[post.id] ?? []"
-            :key="c.id"
-            class="comment-item"
-            :class="{ reply: c.parentId !== null }"
-          >
-            <div class="comment-head">
-              <strong>{{ c.authorName }}</strong>
-              <span v-if="c.parentId !== null" class="muted"> 回复 {{ authorOf(post.id, c.parentId!) }}</span>
-              <span class="muted"> · {{ timeAgo(c.createdAt) }}</span>
-              <button
-                class="icon-btn small"
-                type="button"
-                aria-label="举报该评论"
-                @click="openReport('comment', c.id)"
-              >
-                ⚑
-              </button>
-            </div>
-            <p class="comment-text">{{ c.content }}</p>
-            <button class="link-btn" type="button" @click="setReply(post.id, c.id)">回复</button>
-          </div>
-
-          <div class="comment-compose">
-            <label class="visually-hidden" :for="`comment-${post.id}`">写下评论</label>
-            <textarea
-              :id="`comment-${post.id}`"
-              v-model="commentDrafts[post.id]"
-              rows="2"
-              maxlength="500"
-              :placeholder="replyTo[post.id] ? `回复 ${authorOf(post.id, replyTo[post.id])}…` : '写下你的评论（≤500 字）'"
-            ></textarea>
-            <div class="comment-actions">
-              <button
-                v-if="replyTo[post.id]"
-                class="link-btn"
-                type="button"
-                @click="replyTo[post.id] = undefined!"
-              >
-                取消回复
-              </button>
-              <button class="btn" type="button" @click="submitComment(post)">发送评论</button>
-            </div>
-          </div>
-        </div>
-      </article>
+      <WallPostCard
+        v-for="post in posts"
+        :key="post.id"
+        v-model:draft="commentDrafts[post.id]"
+        :post="post"
+        :liked="isLiked(post.id)"
+        :open="openPostId === post.id"
+        :comments="commentsMap[post.id] ?? []"
+        :comment-loading="commentLoading"
+        :reply-to-id="replyTo[post.id]"
+        :time-ago="timeAgo"
+        :author-of="authorOf"
+        @toggle-like="toggleLike"
+        @toggle-comments="toggleComments"
+        @report-post="(id: number) => openReport('post', id)"
+        @report-comment="(id: number) => openReport('comment', id)"
+        @set-reply="setReply"
+        @cancel-reply="(pid: number) => (replyTo[pid] = undefined!)"
+        @submit-comment="submitComment"
+      />
 
       <!-- 分页加载更多 -->
       <div v-if="hasMore" class="more-wrap">
@@ -311,200 +176,6 @@ onMounted(init)
   margin-bottom: 12px;
 }
 
-.compose select,
-.compose textarea {
-  width: 100%;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 9px 11px;
-  font-size: 14px;
-  font-family: inherit;
-  margin: 6px 0 10px;
-  background: #fff;
-}
-
-.compose-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.compose-row select {
-  width: auto;
-  margin: 0;
-}
-
-.field-label {
-  font-size: 13px;
-  color: var(--gray);
-}
-
-.sensitive-warn {
-  font-size: 13px;
-  color: #c00000;
-  background: #fdeeee;
-  border-radius: 8px;
-  padding: 8px 12px;
-  margin-bottom: 10px;
-}
-
-.compose-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-.compose-actions {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-}
-
-.btn-ghost {
-  background: #fff;
-  color: var(--blue);
-  border: 1px solid var(--border);
-}
-
-.image-preview img {
-  max-width: 200px;
-  border-radius: 8px;
-  margin-top: 12px;
-}
-
-.toolbar {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-  padding: 12px 16px;
-}
-.filter-group,
-.sort-group {
-  display: flex;
-  gap: 6px;
-  flex-wrap: wrap;
-}
-.chip {
-  border: 1px solid var(--border);
-  background: #fff;
-  border-radius: 999px;
-  padding: 5px 13px;
-  font-size: 13px;
-  cursor: pointer;
-  color: var(--gray);
-}
-.chip.active {
-  background: var(--blue);
-  border-color: var(--blue);
-  color: #fff;
-}
-
-.post-card {
-  background: #fff;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 16px;
-  margin-bottom: 12px;
-}
-.post-head {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 8px;
-}
-.post-content {
-  margin: 0 0 10px;
-  font-size: 14px;
-  line-height: 1.6;
-  white-space: pre-wrap;
-  word-break: break-word;
-}
-.post-image {
-  max-width: 100%;
-  border-radius: 8px;
-  margin-bottom: 10px;
-}
-.post-actions {
-  display: flex;
-  gap: 10px;
-}
-.action-btn {
-  border: 1px solid var(--border);
-  background: var(--pale);
-  border-radius: 8px;
-  padding: 6px 12px;
-  font-size: 13px;
-  cursor: pointer;
-}
-.action-btn.on {
-  background: var(--light);
-  color: var(--blue);
-  border-color: var(--blue);
-}
-.icon-btn {
-  margin-left: auto;
-  border: 0;
-  background: transparent;
-  cursor: pointer;
-  font-size: 15px;
-  color: var(--gray);
-}
-.icon-btn.small {
-  margin-left: 4px;
-  font-size: 13px;
-}
-
-.comments-panel {
-  margin-top: 12px;
-  border-top: 1px solid var(--border);
-  padding-top: 12px;
-}
-.comment-item {
-  background: var(--pale);
-  border-radius: 8px;
-  padding: 10px 12px;
-  margin-bottom: 8px;
-}
-.comment-item.reply {
-  margin-left: 22px;
-}
-.comment-head {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 13px;
-}
-.comment-text {
-  margin: 6px 0;
-  font-size: 13px;
-  line-height: 1.5;
-  white-space: pre-wrap;
-  word-break: break-word;
-}
-.link-btn {
-  border: 0;
-  background: transparent;
-  color: var(--blue);
-  font-size: 13px;
-  cursor: pointer;
-  padding: 0;
-}
-.comment-compose textarea {
-  width: 100%;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 9px 11px;
-  font-size: 13px;
-  font-family: inherit;
-}
-.comment-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 10px;
-  margin-top: 6px;
-}
-
 .more-wrap {
   text-align: center;
   margin: 8px 0;
@@ -539,30 +210,5 @@ onMounted(init)
   display: flex;
   justify-content: flex-end;
   gap: 10px;
-}
-
-.visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
-}
-
-@media (max-width: 640px) {
-  .compose-row {
-    align-items: stretch;
-    flex-direction: column;
-  }
-  .compose-row select {
-    width: 100%;
-  }
-  .comment-item.reply {
-    margin-left: 10px;
-  }
 }
 </style>
