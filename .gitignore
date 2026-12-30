@@ -43,3 +43,6 @@ test-results/
 playwright-report/
 blob-report/
 
+# demo/runtime scratch
+.demo/
+*.traineddata

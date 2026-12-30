@@ -3,6 +3,7 @@ import { computed, onMounted, ref, watch } from 'vue'
 import type { ActivityItem } from '@campusmesh/shared'
 import { fetchActivitiesApi, generateSummaryApi } from '../api'
 import { deriveActivityPoints } from '../lib/activity-points'
+import { useScheduleStore } from '../lib/schedule/store'
 import {
   ACTIVITY_CATEGORY_FILTERS,
   classifyActivity,
@@ -21,6 +22,13 @@ interface Activity {
   points: string[]
   summary: string
   generated: boolean
+  startTime?: string
+  endTime?: string
+  location?: string
+  sourceId?: string
+  sourceUrl?: string
+  categories: string[]
+  sourceItem?: ActivityItem
 }
 
 const fallbackActivities: Activity[] = [
@@ -28,6 +36,10 @@ const fallbackActivities: Activity[] = [
     id: 'volunteer',
     name: '志愿服务',
     category: '志愿实习',
+    startTime: '2026-10-18T09:00:00+08:00',
+    endTime: '2026-10-18T11:00:00+08:00',
+    location: '社区服务中心',
+    categories: ['志愿服务', '社区服务'],
     date: '2026-10-18',
     subtitle: '社区服务',
     title: '社区志愿服务 · 活动总结',
@@ -41,6 +53,10 @@ const fallbackActivities: Activity[] = [
     id: 'lecture',
     name: '学术讲座',
     category: '二课活动',
+    startTime: '2026-10-20T14:00:00+08:00',
+    endTime: '2026-10-20T16:00:00+08:00',
+    location: '图文信息中心报告厅',
+    categories: ['学术讲座', '人工智能'],
     date: '2026-10-20',
     subtitle: '人工智能前沿',
     title: '人工智能前沿讲座 · 活动总结',
@@ -53,6 +69,10 @@ const fallbackActivities: Activity[] = [
     id: 'sports',
     name: '文体活动',
     category: '二课活动',
+    startTime: '2026-10-22T15:00:00+08:00',
+    endTime: '2026-10-22T17:00:00+08:00',
+    location: '瑶湖校区田径场',
+    categories: ['文体活动', '校园定向'],
     date: '2026-10-22',
     subtitle: '校园定向越野',
     title: '校园定向越野 · 活动总结',
@@ -65,6 +85,10 @@ const fallbackActivities: Activity[] = [
     id: 'practice',
     name: '社会实践',
     category: '二课活动',
+    startTime: '2026-10-25T09:00:00+08:00',
+    endTime: '2026-10-25T11:30:00+08:00',
+    location: '学院会议室',
+    categories: ['社会实践', '成果分享'],
     date: '2026-10-25',
     subtitle: '暑期成果分享',
     title: '暑期社会实践成果分享 · 活动总结',
@@ -76,6 +100,7 @@ const fallbackActivities: Activity[] = [
 ]
 
 const activities = ref<Activity[]>(fallbackActivities)
+const { addActivity, isActivityAdded } = useScheduleStore()
 
 const activeId = ref('volunteer')
 const activeCategory = ref<(typeof ACTIVITY_CATEGORY_FILTERS)[number]>('全部')
@@ -89,6 +114,9 @@ const styleOptions = ['正式', '朴实', '生动'] as const
 const targetOptions = [500, 800, 1200] as const
 
 const current = computed(() => activities.value.find(a => a.id === activeId.value)!)
+const currentAdded = computed(() =>
+  isActivityAdded(current.value.sourceId ?? current.value.id)
+)
 const filteredActivities = computed(() =>
   activeCategory.value === '全部'
     ? activities.value
@@ -115,6 +143,24 @@ const statusText = computed(() => (generating.value ? '生成中' : current.valu
 function select(id: string) {
   if (generating.value) return
   activeId.value = id
+}
+
+function addCurrentToSchedule() {
+  const item: ActivityItem = current.value.sourceItem ?? {
+    id: current.value.id,
+    title: current.value.title,
+    description: current.value.points.join('；'),
+    startTime: current.value.startTime,
+    endTime: current.value.endTime,
+    location: current.value.location,
+    sourceUrl: current.value.sourceUrl ?? '',
+    categories: current.value.categories,
+    attachments: [],
+    publishedAt: new Date().toISOString(),
+    fetchedAt: new Date().toISOString(),
+    contentHash: ''
+  }
+  if (item.startTime) addActivity(item)
 }
 
 const styleEnding: Record<string, string> = {
@@ -148,6 +194,13 @@ function toActivity(item: ActivityItem): Activity {
     id: item.id,
     name: item.categories[0] ?? '二课活动',
     category: classifyActivity(item),
+    startTime: item.startTime,
+    endTime: item.endTime,
+    location: item.location,
+    sourceId: item.id,
+    sourceUrl: item.sourceUrl,
+    categories: item.categories,
+    sourceItem: item,
     date,
     subtitle: item.title.slice(0, 16),
     title: item.title,
@@ -242,6 +295,17 @@ function exportMarkdown() {
     <section class="panel content">
       <h2 class="content-title">{{ current.title }}</h2>
       <p class="content-meta">{{ current.meta }}</p>
+      <div class="content-actions">
+        <button
+          class="schedule-btn"
+          :class="{ added: currentAdded }"
+          :disabled="currentAdded || !current.startTime"
+          @click="addCurrentToSchedule"
+        >
+          {{ currentAdded ? '已加入日程' : '加入日程' }}
+        </button>
+        <RouterLink class="schedule-link" to="/schedule">查看我的日程</RouterLink>
+      </div>
 
       <h4 class="section-label">个人要点</h4>
       <ul class="points">
@@ -423,9 +487,41 @@ function exportMarkdown() {
 }
 
 .content-meta {
-  margin: 0 0 18px;
+  margin: 0 0 12px;
   font-size: 13px;
   color: #8a94a6;
+}
+
+.content-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.schedule-btn {
+  border: 1px solid var(--blue);
+  border-radius: 7px;
+  background: #fff;
+  color: var(--blue);
+  padding: 7px 14px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.schedule-btn:disabled {
+  border-color: var(--border);
+  color: #9aa4b2;
+  cursor: default;
+}
+
+.schedule-btn.added {
+  background: #eef4ff;
+}
+
+.schedule-link {
+  color: var(--blue);
+  font-size: 12.5px;
 }
 
 .section-label {

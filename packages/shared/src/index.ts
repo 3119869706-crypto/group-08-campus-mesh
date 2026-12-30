@@ -182,6 +182,7 @@ export interface ActivityItem {
   title: string
   description: string
   startTime?: string
+  endTime?: string
   location?: string
   credits?: number
   sourceUrl: string
@@ -212,5 +213,121 @@ export interface SummaryRequest {
 export interface SummaryResponse {
   summary: string
   source: 'template' | 'ai'
+  generatedAt: string
+}
+
+// ===== 我的日程：课程、活动、提醒与 AI 推荐 =====
+
+export interface PeriodTime {
+  period: number
+  start: string
+  end: string
+}
+
+/** 江西师范大学瑶湖/青山湖校区作息时间。 */
+export const PERIOD_TIMES: PeriodTime[] = [
+  { period: 1, start: '08:00', end: '08:40' },
+  { period: 2, start: '08:50', end: '09:30' },
+  { period: 3, start: '09:40', end: '10:20' },
+  { period: 4, start: '10:30', end: '11:10' },
+  { period: 5, start: '11:20', end: '12:00' },
+  { period: 6, start: '14:00', end: '14:40' },
+  { period: 7, start: '14:50', end: '15:30' },
+  { period: 8, start: '15:40', end: '16:20' },
+  { period: 9, start: '16:30', end: '17:10' },
+  { period: 10, start: '19:00', end: '19:40' },
+  { period: 11, start: '19:50', end: '20:30' },
+  { period: 12, start: '20:40', end: '21:20' }
+]
+
+export const DEFAULT_SEMESTER_START = '2026-08-31'
+
+export interface ScheduleCourse {
+  id: string
+  title: string
+  teacher?: string
+  location?: string
+  /** 1=星期一 ... 7=星期日 */
+  weekday: number
+  startPeriod: number
+  endPeriod: number
+  /** 周次表达式，如 1-18 或 1-8,10-16 */
+  weeks: string
+  reminderMinutes: number
+  createdAt: string
+}
+
+export interface ScheduleActivity {
+  id: string
+  activityId: string
+  title: string
+  startTime: string
+  endTime: string
+  location?: string
+  categories: string[]
+  sourceUrl: string
+  reminderMinutes: number
+  addedAt: string
+}
+
+export interface ScheduleData {
+  semesterStart: string
+  interests: string[]
+  courses: ScheduleCourse[]
+  activities: ScheduleActivity[]
+}
+
+export interface OcrCourse {
+  title: string
+  teacher?: string
+  location?: string
+  weekday: number
+  startPeriod: number
+  endPeriod: number
+  weeks: string
+}
+
+export interface ScheduleOcrResponse {
+  courses: OcrCourse[]
+  rawText: string
+  cellsFound: number
+  warnings: string[]
+}
+
+export interface ScheduleBusySlot {
+  start: string
+  end: string
+}
+
+export interface ScheduleRecommendationRequest {
+  interests?: string[]
+  busy?: ScheduleBusySlot[]
+  candidates?: ActivityItem[]
+  excludeIds?: string[]
+  limit?: number
+}
+
+export interface ScheduleRecommendation {
+  activity: ActivityItem
+  score: number
+  reason: string
+}
+
+export interface ScheduleRecommendationResponse {
+  recommendations: ScheduleRecommendation[]
+  source: 'rules' | 'ai'
+  generatedAt: string
+}
+
+export interface ScheduleWeeklyPlanRequest {
+  weekLabel: string
+  courses: ScheduleCourse[]
+  activities: ScheduleActivity[]
+  interests?: string[]
+}
+
+export interface ScheduleWeeklyPlanResponse {
+  plan: string
+  source: 'rules' | 'ai'
   generatedAt: string
 }

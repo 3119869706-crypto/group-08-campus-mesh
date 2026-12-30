@@ -1,0 +1,72 @@
+[
+  {
+    "id": "demo-volunteer",
+    "title": "校园志愿服务日：社区图书整理",
+    "description": "走进社区图书室，完成图书分类、上架与借阅引导。适合想积累志愿服务时长的同学。",
+    "startTime": "2027-01-05T09:00:00+08:00",
+    "endTime": "2027-01-05T11:00:00+08:00",
+    "location": "瑶湖校区社区服务中心",
+    "sourceUrl": "https://www.jxnu.edu.cn/",
+    "categories": ["志愿公益类", "志愿服务"],
+    "attachments": [],
+    "publishedAt": "2026-12-20T10:00:00+08:00",
+    "fetchedAt": "2026-12-31T00:00:00+08:00",
+    "contentHash": "demo-volunteer"
+  },
+  {
+    "id": "demo-ai-lecture",
+    "title": "人工智能前沿讲座：从大模型到智能体",
+    "description": "介绍大模型与智能体的基本概念、应用场景和校园实践，现场开放提问。",
+    "startTime": "2027-01-06T14:00:00+08:00",
+    "endTime": "2027-01-06T16:00:00+08:00",
+    "location": "图文信息中心报告厅",
+    "sourceUrl": "https://www.jxnu.edu.cn/",
+    "categories": ["学术科技类", "人工智能"],
+    "attachments": [],
+    "publishedAt": "2026-12-21T10:00:00+08:00",
+    "fetchedAt": "2026-12-31T00:00:00+08:00",
+    "contentHash": "demo-ai-lecture"
+  },
+  {
+    "id": "demo-sports",
+    "title": "冬季校园定向越野",
+    "description": "三人组队完成校园打卡，锻炼团队协作与方向判断能力。",
+    "startTime": "2027-01-09T15:00:00+08:00",
+    "endTime": "2027-01-09T17:00:00+08:00",
+    "location": "瑶湖校区田径场",
+    "sourceUrl": "https://www.jxnu.edu.cn/",
+    "categories": ["文体活动类", "校园定向"],
+    "attachments": [],
+    "publishedAt": "2026-12-22T10:00:00+08:00",
+    "fetchedAt": "2026-12-31T00:00:00+08:00",
+    "contentHash": "demo-sports"
+  },
+  {
+    "id": "demo-practice",
+    "title": "寒假社会实践成果分享会",
+    "description": "邀请优秀团队分享调研选题、访谈方法与成果展示经验，适合准备社会实践的同学。",
+    "startTime": "2027-01-10T09:00:00+08:00",
+    "endTime": "2027-01-10T11:30:00+08:00",
+    "location": "学院会议室",
+    "sourceUrl": "https://www.jxnu.edu.cn/",
+    "categories": ["社会实践类", "社会实践"],
+    "attachments": [],
+    "publishedAt": "2026-12-23T10:00:00+08:00",
+    "fetchedAt": "2026-12-31T00:00:00+08:00",
+    "contentHash": "demo-practice"
+  },
+  {
+    "id": "demo-innovation",
+    "title": "创新创业项目路演训练营",
+    "description": "围绕项目选题、商业模式和路演表达进行实操训练，优秀项目可获得孵化建议。",
+    "startTime": "2027-01-07T19:00:00+08:00",
+    "endTime": "2027-01-07T20:30:00+08:00",
+    "location": "创新创业学院路演厅",
+    "sourceUrl": "https://www.jxnu.edu.cn/",
+    "categories": ["创新创业类", "竞赛相关"],
+    "attachments": [],
+    "publishedAt": "2026-12-24T10:00:00+08:00",
+    "fetchedAt": "2026-12-31T00:00:00+08:00",
+    "contentHash": "demo-innovation"
+  }
+]

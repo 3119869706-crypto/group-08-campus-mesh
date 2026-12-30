@@ -9,13 +9,12 @@ CampusMesh 是一个面向校园场景的轻量 Web 应用：把一对一私密�
 
 | 指标 | 结果 |
 |---|---|
-| 服务端测试 | **110 个通过**（15 个测试文件），覆盖率 **89.24%** |
-| 前端测试 | **64 个通过** |
-| 前端测试 | **64 个通过** |
-| E2E | **6 个通过**（Playwright：校园墙、二课、人设/技能、双浏览器私聊、身份） |
+| 服务端测试 | **125 个通过**（17 个测试文件），覆盖率 **81.96%** |
+| 前端测试 | **71 个通过** |
+| E2E | **8 个通过**（Playwright：校园墙、二课、日程、人设/技能、双浏览器私聊、身份） |
 | 质量门禁 | lint / typecheck / build / CI `build-test` / Docker build 全部通过 |
 | Issue | 19 个，全部关闭 |
-| 发布 | `v1.0.0`（tag `v1.0.0`，2026-12-31） |
+| 发布 | `v1.1.0`（tag `v1.1.0`，2026-12-31） |
 
 > AI 人设库：内置 10 个人设，支持 CRUD、默认/当前切换、JSON 导入导出；AI 技能库支持自定义技能 CRUD。
 > 性能基线：20 并发下 health 约 6,000 RPS（P95 6.1ms）、校园墙列表约 6,780 RPS（P95 4.9ms），详见 [docs/nfr-measurement.md](docs/nfr-measurement.md)。
@@ -26,6 +25,7 @@ CampusMesh 是一个面向校园场景的轻量 Web 应用：把一对一私密�
 - **P2P 私密通讯**：房间号 + 口令建连，WebRTC DataChannel 直传；服务端只转发 SDP/ICE 信令，不存储、不转发私聊消息。消息本地存 IndexedDB。
 - **AI 助手**：SSE 流式对话；内置 10 个人设与翻译/润色/总结技能；人设/技能支持 CRUD、默认/当前切换、JSON 导入导出；无 API Key 时返回 503，前端降级为模板。
 - **二课工具**：抓取校园 RSS 公开活动，归一化并以 6 小时缓存；支持检索、总结生成、编辑与 Markdown 导出；源站失败返回 `stale` 旧数据。可按原站分类筛选（通知公告 / 竞赛相关 / 志愿实习 / 二课活动 / 问卷填表 / 其它分类）。可选接入赣青二课真实接口（`ACTIVITIES_SOURCE=jxmedia`，需本机配置 `JXMEDIA_TOKEN` / `JXMEDIA_SCHOOL_ID`，只映射公开活动字段并过滤学生个人信息；不可用时自动回退 RSS）。
+- **我的日程**：课程表截图 OCR（逐格识别 + 手动校正）、二课活动一键加入、周视图、冲突检测与空闲时间、浏览器提醒、`.ics` 导出、AI 活动推荐与每周计划；日程保存在本机 localStorage，课表图片不落库。详见 `docs/schedule.md`。
 - **匿名与隐私**：不采集手机号、学号；匿名身份可过期重置；AI Key 只在服务端环境变量中。
 - **数据与交付**：Prisma 7 表（User / WallPost / Comment / Like / Report / Activity / Summary）、Docker Compose、Nginx、GitHub Actions 与 release 工作流。
 
@@ -80,9 +80,9 @@ docker compose up --build
 ```bash
 pnpm lint          # ESLint
 pnpm typecheck     # tsc + vue-tsc
-pnpm test          # 110 服务端 + 64 前端
-pnpm test:cov      # 覆盖率（服务端 89.24%）
-pnpm test:e2e      # Playwright E2E（6 个）
+pnpm test          # 125 服务端 + 71 前端
+pnpm test:cov      # 覆盖率（服务端 81.96%）
+pnpm test:e2e      # Playwright E2E（8 个）
 pnpm test:load     # NFR 负载测试（需要先启动服务端）
 pnpm build         # 前后端构建
 ```
@@ -162,7 +162,7 @@ campusmesh/
 - [x] 二课 RSS + 总结（#36）
 - [x] 完整人设/技能 CRUD、JSON 导入导出（#15）
 - [x] NFR 负载基线、Docker 构建 CI、双浏览器 E2E
-- [x] `v1.0.0` 发布（tag `v1.0.0`，2026-12-31）
+- [x] `v1.1.0` 发布（tag `v1.1.0`，2026-12-31）
 
 ## 文档
 

@@ -1,6 +1,6 @@
 {
   "name": "@campusmesh/server",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -21,8 +21,11 @@
     "@fastify/cors": "^10.0.1",
     "@fastify/websocket": "^11.0.1",
     "@prisma/client": "^6.19.3",
+    "@tesseract.js-data/chi_sim": "^1.0.0",
     "fast-xml-parser": "^4.5.0",
     "fastify": "^5.1.0",
+    "sharp": "^0.35.6",
+    "tesseract.js": "^7.0.0",
     "ws": "^8.18.0"
   },
   "devDependencies": {
