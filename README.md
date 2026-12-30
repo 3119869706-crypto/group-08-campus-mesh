@@ -9,7 +9,7 @@ CampusMesh 是一个面向校园场景的轻量 Web 应用：把一对一私密�
 
 | 指标 | 结果 |
 |---|---|
-| 服务端测试 | **125 个通过**（17 个测试文件），覆盖率 **81.96%** |
+| 服务端测试 | **127 个通过**（17 个测试文件），覆盖率 **85.59%** |
 | 前端测试 | **71 个通过** |
 | E2E | **8 个通过**（Playwright：校园墙、二课、日程、人设/技能、双浏览器私聊、身份） |
 | 质量门禁 | lint / typecheck / build / CI `build-test` / Docker build 全部通过 |
@@ -80,8 +80,8 @@ docker compose up --build
 ```bash
 pnpm lint          # ESLint
 pnpm typecheck     # tsc + vue-tsc
-pnpm test          # 125 服务端 + 71 前端
-pnpm test:cov      # 覆盖率（服务端 81.96%）
+pnpm test          # 127 服务端 + 71 前端
+pnpm test:cov      # 覆盖率（服务端 85.59%）
 pnpm test:e2e      # Playwright E2E（8 个）
 pnpm test:load     # NFR 负载测试（需要先启动服务端）
 pnpm build         # 前后端构建
