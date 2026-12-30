@@ -8,6 +8,7 @@ const fixture = readFileSync(new URL('./fixtures/rss_sample.xml', import.meta.ur
 afterEach(() => {
   resetActivitiesCache()
   vi.unstubAllGlobals()
+  vi.unstubAllEnvs()
 })
 
 describe('RSS activity parser', () => {
@@ -55,6 +56,24 @@ describe('fetchActivities', () => {
     await expect(
       fetchActivities({ fetchImpl: fail, now: () => 1000, url: 'https://example.test/rss' })
     ).rejects.toThrow('二课数据源')
+  })
+
+  it('falls back to RSS when jxmedia is configured but unavailable', async () => {
+    resetActivitiesCache()
+    vi.stubEnv('ACTIVITIES_SOURCE', 'jxmedia')
+    vi.stubEnv('JXMEDIA_TOKEN', 'test-token')
+    vi.stubEnv('JXMEDIA_SCHOOL_ID', '10414')
+    const fetchImpl = vi.fn(async (input: string | URL | Request) => {
+      if (String(input).includes('jxmediacenter')) throw new Error('jxmedia down')
+      return new Response(fixture, { status: 200 })
+    })
+    const result = await fetchActivities({
+      fetchImpl: fetchImpl as unknown as typeof fetch,
+      now: () => 1000,
+      url: 'https://example.test/rss'
+    })
+    expect(result.items).toHaveLength(12)
+    expect(fetchImpl).toHaveBeenCalled()
   })
 })
 

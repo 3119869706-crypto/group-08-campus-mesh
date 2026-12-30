@@ -9,8 +9,9 @@ CampusMesh 是一个面向校园场景的轻量 Web 应用：把一对一私密�
 
 | 指标 | 结果 |
 |---|---|
-| 服务端测试 | **102 个通过**（14 个测试文件），覆盖率 **89.51%** |
-| 前端测试 | **58 个通过** |
+| 服务端测试 | **110 个通过**（15 个测试文件），覆盖率 **89.24%** |
+| 前端测试 | **64 个通过** |
+| 前端测试 | **64 个通过** |
 | E2E | **6 个通过**（Playwright：校园墙、二课、人设/技能、双浏览器私聊、身份） |
 | 质量门禁 | lint / typecheck / build / CI `build-test` / Docker build 全部通过 |
 | Issue | 19 个，全部关闭 |
@@ -24,7 +25,7 @@ CampusMesh 是一个面向校园场景的轻量 Web 应用：把一对一私密�
 - **匿名校园墙**：树洞 / 求助 / 闲置 / 活动 / 感想，支持分页、标签、最新/热度排序、点赞去重与本地持久化、评论回复/分页、时间自动刷新、举报与敏感词提示。
 - **P2P 私密通讯**：房间号 + 口令建连，WebRTC DataChannel 直传；服务端只转发 SDP/ICE 信令，不存储、不转发私聊消息。消息本地存 IndexedDB。
 - **AI 助手**：SSE 流式对话；内置 10 个人设与翻译/润色/总结技能；人设/技能支持 CRUD、默认/当前切换、JSON 导入导出；无 API Key 时返回 503，前端降级为模板。
-- **二课工具**：抓取校园 RSS 公开活动，归一化并以 6 小时缓存；支持检索、总结生成、编辑与 Markdown 导出；源站失败返回 `stale` 旧数据。
+- **二课工具**：抓取校园 RSS 公开活动，归一化并以 6 小时缓存；支持检索、总结生成、编辑与 Markdown 导出；源站失败返回 `stale` 旧数据。可按原站分类筛选（通知公告 / 竞赛相关 / 志愿实习 / 二课活动 / 问卷填表 / 其它分类）。可选接入赣青二课真实接口（`ACTIVITIES_SOURCE=jxmedia`，需本机配置 `JXMEDIA_TOKEN` / `JXMEDIA_SCHOOL_ID`，只映射公开活动字段并过滤学生个人信息；不可用时自动回退 RSS）。
 - **匿名与隐私**：不采集手机号、学号；匿名身份可过期重置；AI Key 只在服务端环境变量中。
 - **数据与交付**：Prisma 7 表（User / WallPost / Comment / Like / Report / Activity / Summary）、Docker Compose、Nginx、GitHub Actions 与 release 工作流。
 
@@ -79,8 +80,8 @@ docker compose up --build
 ```bash
 pnpm lint          # ESLint
 pnpm typecheck     # tsc + vue-tsc
-pnpm test          # 102 服务端 + 58 前端
-pnpm test:cov      # 覆盖率（服务端 89.51%）
+pnpm test          # 110 服务端 + 64 前端
+pnpm test:cov      # 覆盖率（服务端 89.24%）
 pnpm test:e2e      # Playwright E2E（6 个）
 pnpm test:load     # NFR 负载测试（需要先启动服务端）
 pnpm build         # 前后端构建
