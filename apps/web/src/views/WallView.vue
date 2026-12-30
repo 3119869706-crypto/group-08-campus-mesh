@@ -16,6 +16,7 @@ import {
   reportComment,
   reportPost
 } from '../api'
+import { useLikedPosts } from '../lib/wall/like-store'
 
 const PAGE_SIZE = 10
 const IDENTITY_KEY = 'campusmesh_anon_id'
@@ -35,8 +36,8 @@ const loadingMore = ref(false)
 const filterTag = ref<PostTag | ''>('')
 const sort = ref<PostSort>('latest')
 
-// 当前用户已点赞的帖子
-const likedSet = new Set<number>()
+// 当前用户已点赞的帖子（响应式并持久化到 localStorage，刷新后高亮不丢失）
+const { isLiked, toggle: persistLike } = useLikedPosts()
 
 // ---------- 身份 ----------
 
@@ -190,19 +191,17 @@ async function submitPost() {
 // ---------- 点赞 ----------
 
 async function toggleLike(post: WallPost) {
-  const wasLiked = likedSet.has(post.id)
-  // 乐观更新
+  const wasLiked = isLiked(post.id)
+  // 乐观更新计数，并切换本地持久化的点赞标记
   post.likeCount += wasLiked ? -1 : 1
-  if (wasLiked) likedSet.delete(post.id)
-  else likedSet.add(post.id)
+  persistLike(post.id)
   try {
     const r = await likePost(post.id, anonId.value)
     post.likeCount = r.likeCount
   } catch (e) {
-    // 回滚
+    // 回滚计数，并把点赞标记切回原状态
     post.likeCount += wasLiked ? 1 : -1
-    if (wasLiked) likedSet.add(post.id)
-    else likedSet.delete(post.id)
+    persistLike(post.id)
     showNotice(e instanceof Error ? e.message : '操作失败')
   }
 }
@@ -456,8 +455,8 @@ onMounted(init)
           <button
             class="action-btn"
             type="button"
-            :class="{ on: likedSet.has(post.id) }"
-            :aria-pressed="likedSet.has(post.id)"
+            :class="{ on: isLiked(post.id) }"
+            :aria-pressed="isLiked(post.id)"
             @click="toggleLike(post)"
           >
             👍 {{ post.likeCount }}
