@@ -28,7 +28,7 @@ const fallbackActivities: Activity[] = [
     id: 'volunteer',
     name: '志愿服务',
     category: '志愿实习',
-    date: '10-18',
+    date: '2026-10-18',
     subtitle: '社区服务',
     title: '社区志愿服务 · 活动总结',
     meta: '10 月 18 日 · 2 学时 · 主办：青年志愿者协会',
@@ -41,7 +41,7 @@ const fallbackActivities: Activity[] = [
     id: 'lecture',
     name: '学术讲座',
     category: '二课活动',
-    date: '10-20',
+    date: '2026-10-20',
     subtitle: '人工智能前沿',
     title: '人工智能前沿讲座 · 活动总结',
     meta: '10 月 20 日 · 1 学时 · 主办：计算机信息工程学院',
@@ -53,7 +53,7 @@ const fallbackActivities: Activity[] = [
     id: 'sports',
     name: '文体活动',
     category: '二课活动',
-    date: '10-22',
+    date: '2026-10-22',
     subtitle: '校园定向越野',
     title: '校园定向越野 · 活动总结',
     meta: '10 月 22 日 · 2 学时 · 主办：校学生会',
@@ -65,7 +65,7 @@ const fallbackActivities: Activity[] = [
     id: 'practice',
     name: '社会实践',
     category: '二课活动',
-    date: '10-25',
+    date: '2026-10-25',
     subtitle: '暑期成果分享',
     title: '暑期社会实践成果分享 · 活动总结',
     meta: '10 月 25 日 · 2 学时 · 主办：团委实践部',
@@ -136,7 +136,7 @@ function buildSummary(a: Activity): string {
 }
 
 function toActivity(item: ActivityItem): Activity {
-  const date = item.startTime ? item.startTime.slice(5, 10) : ''
+  const date = item.startTime ? item.startTime.slice(0, 10) : ''
   const meta = [
     date,
     item.credits ? `${item.credits} 学时/绩点` : '',
