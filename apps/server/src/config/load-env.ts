@@ -1,1 +1,38 @@
-aW1wb3J0IHsgZXhpc3RzU3luYywgcmVhZEZpbGVTeW5jIH0gZnJvbSAnbm9kZTpmcycKaW1wb3J0IHBhdGggZnJvbSAnbm9kZTpwYXRoJwoKLyoqCiAqIE1pbmltYWwgLmVudiBsb2FkZXIgZm9yIGxvY2FsIGRldmVsb3BtZW50LgogKgogKiBTdXBwb3J0cyBLRVk9dmFsdWUsIGNvbW1lbnRzLCBibGFuayBsaW5lcyBhbmQgc2luZ2xlL2RvdWJsZSBxdW90ZWQgdmFsdWVzLgogKiBFeGlzdGluZyBwcm9jZXNzLmVudiB2YWx1ZXMgd2luLCBzbyBkZXBsb3ltZW50IHNlY3JldHMgc3RpbGwgb3ZlcnJpZGUgZmlsZXMuCiAqIEl0IGNoZWNrcyB0aGUgY3VycmVudCB3b3JraW5nIGRpcmVjdG9yeSBhbmQgdXAgdG8gdHdvIHBhcmVudCBkaXJlY3RvcmllcyBzbwogKiBgcG5wbSAtLWZpbHRlciBAY2FtcHVzbWVzaC9zZXJ2ZXIgZGV2YCBjYW4gZmluZCBhIHJlcG8tcm9vdCAuZW52LgogKi8KZXhwb3J0IGZ1bmN0aW9uIGxvYWREb3RFbnYoY3dkOiBzdHJpbmcgPSBwcm9jZXNzLmN3ZCgpKTogc3RyaW5nIHwgdW5kZWZpbmVkIHsKICBjb25zdCBjYW5kaWRhdGVzID0gWwogICAgcGF0aC5yZXNvbHZlKGN3ZCwgJy5lbnYnKSwKICAgIHBhdGgucmVzb2x2ZShjd2QsICcuLi8uLi8uZW52JyksCiAgICBwYXRoLnJlc29sdmUoY3dkLCAnLi4vLmVudicpCiAgXQogIGNvbnN0IGZpbGUgPSBjYW5kaWRhdGVzLmZpbmQoKGNhbmRpZGF0ZSkgPT4gZXhpc3RzU3luYyhjYW5kaWRhdGUpKQogIGlmICghZmlsZSkgcmV0dXJuIHVuZGVmaW5lZAogIGNvbnN0IGNvbnRlbnQgPSByZWFkRmlsZVN5bmMoZmlsZSwgJ3V0ZjgnKQogIGZvciAoY29uc3QgcmF3TGluZSBvZiBjb250ZW50LnNwbGl0KC9ccj9cbi8pKSB7CiAgICBjb25zdCBsaW5lID0gcmF3TGluZS50cmltKCkKICAgIGlmICghbGluZSB8fCBsaW5lLnN0YXJ0c1dpdGgoJyMnKSkgY29udGludWUKICAgIGNvbnN0IGluZGV4ID0gbGluZS5pbmRleE9mKCc9JykKICAgIGlmIChpbmRleCA8PSAwKSBjb250aW51ZQogICAgY29uc3Qga2V5ID0gbGluZS5zbGljZSgwLCBpbmRleCkudHJpbSgpCiAgICBsZXQgdmFsdWUgPSBsaW5lLnNsaWNlKGluZGV4ICsgMSkudHJpbSgpCiAgICBpZiAoCiAgICAgIHZhbHVlLmxlbmd0aCA+PSAyICYmCiAgICAgICgodmFsdWUuc3RhcnRzV2l0aCgnIicpICYmIHZhbHVlLmVuZHNXaXRoKCciJykpIHx8CiAgICAgICAgKHZhbHVlLnN0YXJ0c1dpdGgoIiciKSAmJiB2YWx1ZS5lbmRzV2l0aCgiJyIpKSkKICAgICkgewogICAgICB2YWx1ZSA9IHZhbHVlLnNsaWNlKDEsIC0xKQogICAgfQogICAgaWYgKGtleSAmJiBwcm9jZXNzLmVudltrZXldID09PSB1bmRlZmluZWQpIHByb2Nlc3MuZW52W2tleV0gPSB2YWx1ZQogIH0KICByZXR1cm4gZmlsZQp9Cg==
+import { existsSync, readFileSync } from 'node:fs'
+import path from 'node:path'
+
+/**
+ * Minimal .env loader for local development.
+ *
+ * Supports KEY=value, comments, blank lines and single/double quoted values.
+ * Existing process.env values win, so deployment secrets still override files.
+ * It checks the current working directory and up to two parent directories so
+ * `pnpm --filter @campusmesh/server dev` can find a repo-root .env.
+ */
+export function loadDotEnv(cwd: string = process.cwd()): string | undefined {
+  const candidates = [
+    path.resolve(cwd, '.env'),
+    path.resolve(cwd, '../../.env'),
+    path.resolve(cwd, '../.env')
+  ]
+  const file = candidates.find((candidate) => existsSync(candidate))
+  if (!file) return undefined
+  const content = readFileSync(file, 'utf8')
+  for (const rawLine of content.split(/\r?\n/)) {
+    const line = rawLine.trim()
+    if (!line || line.startsWith('#')) continue
+    const index = line.indexOf('=')
+    if (index <= 0) continue
+    const key = line.slice(0, index).trim()
+    let value = line.slice(index + 1).trim()
+    if (
+      value.length >= 2 &&
+      ((value.startsWith('"') && value.endsWith('"')) ||
+        (value.startsWith("'") && value.endsWith("'")))
+    ) {
+      value = value.slice(1, -1)
+    }
+    if (key && process.env[key] === undefined) process.env[key] = value
+  }
+  return file
+}

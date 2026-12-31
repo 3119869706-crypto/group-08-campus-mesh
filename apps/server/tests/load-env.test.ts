@@ -1,1 +1,145 @@
-aW1wb3J0IHsgbWtkaXJTeW5jLCBta2R0ZW1wU3luYywgcm1TeW5jLCB3cml0ZUZpbGVTeW5jIH0gZnJvbSAnbm9kZTpmcycKaW1wb3J0IHsgdG1wZGlyIH0gZnJvbSAnbm9kZTpvcycKaW1wb3J0IHBhdGggZnJvbSAnbm9kZTpwYXRoJwppbXBvcnQgeyBhZnRlckVhY2gsIGRlc2NyaWJlLCBleHBlY3QsIGl0IH0gZnJvbSAndml0ZXN0JwppbXBvcnQgeyBsb2FkRG90RW52IH0gZnJvbSAnLi4vc3JjL2NvbmZpZy9sb2FkLWVudicKCmNvbnN0IEtFWVMgPSB7CiAgcGxhaW46ICdDTV9MT0FERU5WX1RFU1RfUExBSU4nLAogIGVtcHR5OiAnQ01fTE9BREVOVl9URVNUX0VNUFRZJywKICBlcXVhbHM6ICdDTV9MT0FERU5WX1RFU1RfRVFVQUxTJywKICBzaW5nbGU6ICdDTV9MT0FERU5WX1RFU1RfU0lOR0xFJywKICBkb3VibGU6ICdDTV9MT0FERU5WX1RFU1RfRE9VQkxFJywKICBwYWRkZWQ6ICdDTV9MT0FERU5WX1RFU1RfUEFEREVEJywKICBleGlzdGluZzogJ0NNX0xPQURFTlZfVEVTVF9FWElTVElORycsCiAgY29tbWVudGVkOiAnQ01fTE9BREVOVl9URVNUX0NPTU1FTlRFRCcsCiAgbWFsZm9ybWVkOiAnQ01fTE9BREVOVl9URVNUX01BTEZPUk1FRCcsCiAgdHdvQWJvdmU6ICdDTV9MT0FERU5WX1RFU1RfVFdPX0FCT1ZFJywKICBwYXJlbnQ6ICdDTV9MT0FERU5WX1RFU1RfUEFSRU5UJwp9IGFzIGNvbnN0Cgpjb25zdCB0cmFja2VkS2V5cyA9IG5ldyBNYXA8c3RyaW5nLCBzdHJpbmcgfCB1bmRlZmluZWQ+KCkKY29uc3QgdGVtcERpcnM6IHN0cmluZ1tdID0gW10KCi8qKiDkv53lrZjov5nkupvlj5jph4/nmoTljp/lp4vlgLzlubbmuIXnqbrvvIzmtYvor5Xnu5PmnZ/lkI7nu5/kuIDmgaLlpI3jgIIgKi8KZnVuY3Rpb24gb3duS2V5cyguLi5rZXlzOiBzdHJpbmdbXSk6IHZvaWQgewogIGZvciAoY29uc3Qga2V5IG9mIGtleXMpIHsKICAgIGlmICghdHJhY2tlZEtleXMuaGFzKGtleSkpIHRyYWNrZWRLZXlzLnNldChrZXksIHByb2Nlc3MuZW52W2tleV0pCiAgICBkZWxldGUgcHJvY2Vzcy5lbnZba2V5XQogIH0KfQoKZnVuY3Rpb24gbWFrZVRlbXBEaXIoKTogc3RyaW5nIHsKICBjb25zdCBkaXIgPSBta2R0ZW1wU3luYyhwYXRoLmpvaW4odG1wZGlyKCksICdjYW1wdXNtZXNoLWxvYWQtZW52LScpKQogIHRlbXBEaXJzLnB1c2goZGlyKQogIHJldHVybiBkaXIKfQoKZnVuY3Rpb24gd3JpdGVEb3RFbnYoZGlyOiBzdHJpbmcsIGxpbmVzOiBzdHJpbmdbXSk6IHN0cmluZyB7CiAgY29uc3QgZmlsZSA9IHBhdGguam9pbihkaXIsICcuZW52JykKICB3cml0ZUZpbGVTeW5jKGZpbGUsIGxpbmVzLmpvaW4oJ1xuJyksICd1dGY4JykKICByZXR1cm4gZmlsZQp9CgphZnRlckVhY2goKCkgPT4gewogIGZvciAoY29uc3QgW2tleSwgb3JpZ2luYWxdIG9mIHRyYWNrZWRLZXlzKSB7CiAgICBpZiAob3JpZ2luYWwgPT09IHVuZGVmaW5lZCkgZGVsZXRlIHByb2Nlc3MuZW52W2tleV0KICAgIGVsc2UgcHJvY2Vzcy5lbnZba2V5XSA9IG9yaWdpbmFsCiAgfQogIHRyYWNrZWRLZXlzLmNsZWFyKCkKICBmb3IgKGNvbnN0IGRpciBvZiB0ZW1wRGlycy5zcGxpY2UoMCkpIHsKICAgIHJtU3luYyhkaXIsIHsgcmVjdXJzaXZlOiB0cnVlLCBmb3JjZTogdHJ1ZSB9KQogIH0KfSkKCmRlc2NyaWJlKCdsb2FkRG90RW52JywgKCkgPT4gewogIGl0KCdsb2FkcyBLRVk9VkFMVUUgcGFpcnMgYW5kIHJldHVybnMgdGhlIHBhdGggb2YgdGhlIGxvYWRlZCBmaWxlJywgKCkgPT4gewogICAgb3duS2V5cyhLRVlTLnBsYWluLCBLRVlTLmVtcHR5LCBLRVlTLmVxdWFscykKICAgIGNvbnN0IGRpciA9IG1ha2VUZW1wRGlyKCkKICAgIGNvbnN0IGZpbGUgPSB3cml0ZURvdEVudihkaXIsIFsKICAgICAgYCR7S0VZUy5wbGFpbn09Y2FtcHVzbWVzaGAsCiAgICAgIGAke0tFWVMuZW1wdHl9PWAsCiAgICAgIGAke0tFWVMuZXF1YWxzfT1hPWI9Y2AKICAgIF0pCgogICAgZXhwZWN0KGxvYWREb3RFbnYoZGlyKSkudG9CZShmaWxlKQogICAgZXhwZWN0KHByb2Nlc3MuZW52W0tFWVMucGxhaW5dKS50b0JlKCdjYW1wdXNtZXNoJykKICAgIGV4cGVjdChwcm9jZXNzLmVudltLRVlTLmVtcHR5XSkudG9CZSgnJykKICAgIGV4cGVjdChwcm9jZXNzLmVudltLRVlTLmVxdWFsc10pLnRvQmUoJ2E9Yj1jJykKICB9KQoKICBpdCgnaWdub3JlcyBjb21tZW50cywgYmxhbmsgbGluZXMsIGFuZCBsaW5lcyB3aXRob3V0IGEga2V5JywgKCkgPT4gewogICAgb3duS2V5cyhLRVlTLnBsYWluLCBLRVlTLmNvbW1lbnRlZCwgS0VZUy5tYWxmb3JtZWQpCiAgICBjb25zdCBkaXIgPSBtYWtlVGVtcERpcigpCiAgICB3cml0ZURvdEVudihkaXIsIFsKICAgICAgJyMgZnVsbC1saW5lIGNvbW1lbnQnLAogICAgICAnICAgIyBpbmRlbnRlZCBjb21tZW50JywKICAgICAgJycsCiAgICAgICcgICAnLAogICAgICBgIyAke0tFWVMuY29tbWVudGVkfT1zaG91bGQtbm90LWxvYWRgLAogICAgICBgJHtLRVlTLm1hbGZvcm1lZH1gLAogICAgICAnPW1pc3Npbmcta2V5JywKICAgICAgYCR7S0VZUy5wbGFpbn09bG9hZGVkYAogICAgXSkKCiAgICBleHBlY3QobG9hZERvdEVudihkaXIpKS50b0JlKHBhdGguam9pbihkaXIsICcuZW52JykpCiAgICBleHBlY3QocHJvY2Vzcy5lbnZbS0VZUy5wbGFpbl0pLnRvQmUoJ2xvYWRlZCcpCiAgICBleHBlY3QocHJvY2Vzcy5lbnZbS0VZUy5jb21tZW50ZWRdKS50b0JlVW5kZWZpbmVkKCkKICAgIGV4cGVjdChwcm9jZXNzLmVudltLRVlTLm1hbGZvcm1lZF0pLnRvQmVVbmRlZmluZWQoKQogIH0pCgogIGl0KCdzdXBwb3J0cyBzaW5nbGUtIGFuZCBkb3VibGUtcXVvdGVkIHZhbHVlcyBhbmQgdHJpbXMgc3Vycm91bmRpbmcgd2hpdGVzcGFjZScsICgpID0+IHsKICAgIG93bktleXMoS0VZUy5zaW5nbGUsIEtFWVMuZG91YmxlLCBLRVlTLnBhZGRlZCkKICAgIGNvbnN0IGRpciA9IG1ha2VUZW1wRGlyKCkKICAgIHdyaXRlRG90RW52KGRpciwgWwogICAgICBgJHtLRVlTLnNpbmdsZX09J3NpbmdsZSBxdW90ZWQgdmFsdWUnYCwKICAgICAgYCR7S0VZUy5kb3VibGV9PSJkb3VibGUgcXVvdGVkIHZhbHVlImAsCiAgICAgIGAgICR7S0VZUy5wYWRkZWR9ID0gIHBhZGRlZCB2YWx1ZSAgYAogICAgXSkKCiAgICBleHBlY3QobG9hZERvdEVudihkaXIpKS50b0JlKHBhdGguam9pbihkaXIsICcuZW52JykpCiAgICBleHBlY3QocHJvY2Vzcy5lbnZbS0VZUy5zaW5nbGVdKS50b0JlKCdzaW5nbGUgcXVvdGVkIHZhbHVlJykKICAgIGV4cGVjdChwcm9jZXNzLmVudltLRVlTLmRvdWJsZV0pLnRvQmUoJ2RvdWJsZSBxdW90ZWQgdmFsdWUnKQogICAgZXhwZWN0KHByb2Nlc3MuZW52W0tFWVMucGFkZGVkXSkudG9CZSgncGFkZGVkIHZhbHVlJykKICB9KQoKICBpdCgnZG9lcyBub3Qgb3ZlcnJpZGUgdmFyaWFibGVzIHRoYXQgYWxyZWFkeSBleGlzdCBpbiBwcm9jZXNzLmVudicsICgpID0+IHsKICAgIG93bktleXMoS0VZUy5leGlzdGluZykKICAgIHByb2Nlc3MuZW52W0tFWVMuZXhpc3RpbmddID0gJ2Zyb20tcHJvY2VzcycKICAgIGNvbnN0IGRpciA9IG1ha2VUZW1wRGlyKCkKICAgIHdyaXRlRG90RW52KGRpciwgW2Ake0tFWVMuZXhpc3Rpbmd9PWZyb20tZmlsZWBdKQoKICAgIGV4cGVjdChsb2FkRG90RW52KGRpcikpLnRvQmUocGF0aC5qb2luKGRpciwgJy5lbnYnKSkKICAgIGV4cGVjdChwcm9jZXNzLmVudltLRVlTLmV4aXN0aW5nXSkudG9CZSgnZnJvbS1wcm9jZXNzJykKICB9KQoKICBpdCgncmV0dXJucyB1bmRlZmluZWQgd2hlbiBubyAuZW52IGV4aXN0cyBpbiBjd2Qgb3IgbmVhcmJ5IHBhcmVudHMnLCAoKSA9PiB7CiAgICBjb25zdCBkaXIgPSBtYWtlVGVtcERpcigpCiAgICBjb25zdCBuZXN0ZWQgPSBwYXRoLmpvaW4oZGlyLCAnbmVzdGVkJywgJ2RlZXAnKQogICAgbWtkaXJTeW5jKG5lc3RlZCwgeyByZWN1cnNpdmU6IHRydWUgfSkKCiAgICBleHBlY3QobG9hZERvdEVudihuZXN0ZWQpKS50b0JlVW5kZWZpbmVkKCkKICB9KQoKICBpdCgnZmluZHMgYSAuZW52IHR3byBkaXJlY3RvcmllcyBhYm92ZSB0aGUgY3dkJywgKCkgPT4gewogICAgb3duS2V5cyhLRVlTLnR3b0Fib3ZlKQogICAgY29uc3QgZGlyID0gbWFrZVRlbXBEaXIoKQogICAgY29uc3QgbmVzdGVkID0gcGF0aC5qb2luKGRpciwgJ25lc3RlZCcsICdkZWVwJykKICAgIG1rZGlyU3luYyhuZXN0ZWQsIHsgcmVjdXJzaXZlOiB0cnVlIH0pCiAgICB3cml0ZURvdEVudihkaXIsIFtgJHtLRVlTLnR3b0Fib3ZlfT1mcm9tLXR3by1hYm92ZWBdKQoKICAgIGV4cGVjdChsb2FkRG90RW52KG5lc3RlZCkpLnRvQmUocGF0aC5qb2luKGRpciwgJy5lbnYnKSkKICAgIGV4cGVjdChwcm9jZXNzLmVudltLRVlTLnR3b0Fib3ZlXSkudG9CZSgnZnJvbS10d28tYWJvdmUnKQogIH0pCgogIGl0KCdmaW5kcyBhIC5lbnYgaW4gdGhlIGltbWVkaWF0ZSBwYXJlbnQgZGlyZWN0b3J5JywgKCkgPT4gewogICAgb3duS2V5cyhLRVlTLnBhcmVudCkKICAgIGNvbnN0IGRpciA9IG1ha2VUZW1wRGlyKCkKICAgIGNvbnN0IG5lc3RlZCA9IHBhdGguam9pbihkaXIsICduZXN0ZWQnLCAnZGVlcCcpCiAgICBta2RpclN5bmMobmVzdGVkLCB7IHJlY3Vyc2l2ZTogdHJ1ZSB9KQogICAgd3JpdGVEb3RFbnYocGF0aC5qb2luKGRpciwgJ25lc3RlZCcpLCBbYCR7S0VZUy5wYXJlbnR9PWZyb20tcGFyZW50YF0pCgogICAgZXhwZWN0KGxvYWREb3RFbnYobmVzdGVkKSkudG9CZShwYXRoLmpvaW4oZGlyLCAnbmVzdGVkJywgJy5lbnYnKSkKICAgIGV4cGVjdChwcm9jZXNzLmVudltLRVlTLnBhcmVudF0pLnRvQmUoJ2Zyb20tcGFyZW50JykKICB9KQp9KQo=
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import path from 'node:path'
+import { afterEach, describe, expect, it } from 'vitest'
+import { loadDotEnv } from '../src/config/load-env'
+
+const KEYS = {
+  plain: 'CM_LOADENV_TEST_PLAIN',
+  empty: 'CM_LOADENV_TEST_EMPTY',
+  equals: 'CM_LOADENV_TEST_EQUALS',
+  single: 'CM_LOADENV_TEST_SINGLE',
+  double: 'CM_LOADENV_TEST_DOUBLE',
+  padded: 'CM_LOADENV_TEST_PADDED',
+  existing: 'CM_LOADENV_TEST_EXISTING',
+  commented: 'CM_LOADENV_TEST_COMMENTED',
+  malformed: 'CM_LOADENV_TEST_MALFORMED',
+  twoAbove: 'CM_LOADENV_TEST_TWO_ABOVE',
+  parent: 'CM_LOADENV_TEST_PARENT'
+} as const
+
+const trackedKeys = new Map<string, string | undefined>()
+const tempDirs: string[] = []
+
+/** 保存这些变量的原始值并清空，测试结束后统一恢复。 */
+function ownKeys(...keys: string[]): void {
+  for (const key of keys) {
+    if (!trackedKeys.has(key)) trackedKeys.set(key, process.env[key])
+    delete process.env[key]
+  }
+}
+
+function makeTempDir(): string {
+  const dir = mkdtempSync(path.join(tmpdir(), 'campusmesh-load-env-'))
+  tempDirs.push(dir)
+  return dir
+}
+
+function writeDotEnv(dir: string, lines: string[]): string {
+  const file = path.join(dir, '.env')
+  writeFileSync(file, lines.join('\n'), 'utf8')
+  return file
+}
+
+afterEach(() => {
+  for (const [key, original] of trackedKeys) {
+    if (original === undefined) delete process.env[key]
+    else process.env[key] = original
+  }
+  trackedKeys.clear()
+  for (const dir of tempDirs.splice(0)) {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+describe('loadDotEnv', () => {
+  it('loads KEY=VALUE pairs and returns the path of the loaded file', () => {
+    ownKeys(KEYS.plain, KEYS.empty, KEYS.equals)
+    const dir = makeTempDir()
+    const file = writeDotEnv(dir, [
+      `${KEYS.plain}=campusmesh`,
+      `${KEYS.empty}=`,
+      `${KEYS.equals}=a=b=c`
+    ])
+
+    expect(loadDotEnv(dir)).toBe(file)
+    expect(process.env[KEYS.plain]).toBe('campusmesh')
+    expect(process.env[KEYS.empty]).toBe('')
+    expect(process.env[KEYS.equals]).toBe('a=b=c')
+  })
+
+  it('ignores comments, blank lines, and lines without a key', () => {
+    ownKeys(KEYS.plain, KEYS.commented, KEYS.malformed)
+    const dir = makeTempDir()
+    writeDotEnv(dir, [
+      '# full-line comment',
+      '   # indented comment',
+      '',
+      '   ',
+      `# ${KEYS.commented}=should-not-load`,
+      `${KEYS.malformed}`,
+      '=missing-key',
+      `${KEYS.plain}=loaded`
+    ])
+
+    expect(loadDotEnv(dir)).toBe(path.join(dir, '.env'))
+    expect(process.env[KEYS.plain]).toBe('loaded')
+    expect(process.env[KEYS.commented]).toBeUndefined()
+    expect(process.env[KEYS.malformed]).toBeUndefined()
+  })
+
+  it('supports single- and double-quoted values and trims surrounding whitespace', () => {
+    ownKeys(KEYS.single, KEYS.double, KEYS.padded)
+    const dir = makeTempDir()
+    writeDotEnv(dir, [
+      `${KEYS.single}='single quoted value'`,
+      `${KEYS.double}="double quoted value"`,
+      `  ${KEYS.padded} =  padded value  `
+    ])
+
+    expect(loadDotEnv(dir)).toBe(path.join(dir, '.env'))
+    expect(process.env[KEYS.single]).toBe('single quoted value')
+    expect(process.env[KEYS.double]).toBe('double quoted value')
+    expect(process.env[KEYS.padded]).toBe('padded value')
+  })
+
+  it('does not override variables that already exist in process.env', () => {
+    ownKeys(KEYS.existing)
+    process.env[KEYS.existing] = 'from-process'
+    const dir = makeTempDir()
+    writeDotEnv(dir, [`${KEYS.existing}=from-file`])
+
+    expect(loadDotEnv(dir)).toBe(path.join(dir, '.env'))
+    expect(process.env[KEYS.existing]).toBe('from-process')
+  })
+
+  it('returns undefined when no .env exists in cwd or nearby parents', () => {
+    const dir = makeTempDir()
+    const nested = path.join(dir, 'nested', 'deep')
+    mkdirSync(nested, { recursive: true })
+
+    expect(loadDotEnv(nested)).toBeUndefined()
+  })
+
+  it('finds a .env two directories above the cwd', () => {
+    ownKeys(KEYS.twoAbove)
+    const dir = makeTempDir()
+    const nested = path.join(dir, 'nested', 'deep')
+    mkdirSync(nested, { recursive: true })
+    writeDotEnv(dir, [`${KEYS.twoAbove}=from-two-above`])
+
+    expect(loadDotEnv(nested)).toBe(path.join(dir, '.env'))
+    expect(process.env[KEYS.twoAbove]).toBe('from-two-above')
+  })
+
+  it('finds a .env in the immediate parent directory', () => {
+    ownKeys(KEYS.parent)
+    const dir = makeTempDir()
+    const nested = path.join(dir, 'nested', 'deep')
+    mkdirSync(nested, { recursive: true })
+    writeDotEnv(path.join(dir, 'nested'), [`${KEYS.parent}=from-parent`])
+
+    expect(loadDotEnv(nested)).toBe(path.join(dir, 'nested', '.env'))
+    expect(process.env[KEYS.parent]).toBe('from-parent')
+  })
+})

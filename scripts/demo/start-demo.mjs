@@ -1,1 +1,200 @@
-aW1wb3J0IHsgc3Bhd24sIHNwYXduU3luYyB9IGZyb20gJ25vZGU6Y2hpbGRfcHJvY2VzcycKaW1wb3J0IHsgZXhpc3RzU3luYywgbWtkaXJTeW5jLCByZWFkRmlsZVN5bmMsIHdyaXRlRmlsZVN5bmMgfSBmcm9tICdub2RlOmZzJwppbXBvcnQgeyBuZXR3b3JrSW50ZXJmYWNlcyB9IGZyb20gJ25vZGU6b3MnCmltcG9ydCBwYXRoIGZyb20gJ25vZGU6cGF0aCcKaW1wb3J0IHsgZmlsZVVSTFRvUGF0aCB9IGZyb20gJ25vZGU6dXJsJwoKY29uc3Qgcm9vdCA9IHBhdGgucmVzb2x2ZShwYXRoLmRpcm5hbWUoZmlsZVVSTFRvUGF0aChpbXBvcnQubWV0YS51cmwpKSwgJy4uJywgJy4uJykKcHJvY2Vzcy5jaGRpcihyb290KQoKY29uc3QgcmVhbEFwaSA9IHByb2Nlc3MuYXJndi5pbmNsdWRlcygnLS1yZWFsLWFwaScpCmNvbnN0IGxhbiA9IHByb2Nlc3MuYXJndi5pbmNsdWRlcygnLS1sYW4nKQpjb25zdCB3ZWJIb3N0ID0gbGFuID8gJzAuMC4wLjAnIDogJzEyNy4wLjAuMScKY29uc3QgbGl2ZVJzcyA9IHByb2Nlc3MuYXJndi5pbmNsdWRlcygnLS1saXZlLXJzcycpCmNvbnN0IG5vQnJvd3NlciA9IHByb2Nlc3MuYXJndi5pbmNsdWRlcygnLS1uby1icm93c2VyJykKY29uc3QgcG9ydHMgPSB7IHNlcnZlcjogMzAwMCwgd2ViOiA1MTczLCByc3M6IDMxMDAgfQpjb25zdCBhcGkgPSBgaHR0cDovLzEyNy4wLjAuMToke3BvcnRzLnNlcnZlcn0vYXBpL3YxYApjb25zdCB3ZWJVcmwgPSBgaHR0cDovLzEyNy4wLjAuMToke3BvcnRzLndlYn1gCmNvbnN0IGNoaWxkcmVuID0gW10KCmZ1bmN0aW9uIHJ1blN5bmMoY29tbWFuZCwgYXJncywgb3B0aW9ucyA9IHt9KSB7CiAgcmV0dXJuIHNwYXduU3luYyhjb21tYW5kLCBhcmdzLCB7IHN0ZGlvOiAnaW5oZXJpdCcsIC4uLm9wdGlvbnMgfSkKfQoKZnVuY3Rpb24gZmluZFBucG0oKSB7CiAgY29uc3QgZGlyZWN0ID0gcnVuU3luYygncG5wbScsIFsnLS12ZXJzaW9uJ10sIHsgc3RkaW86ICdpZ25vcmUnLCBzaGVsbDogcHJvY2Vzcy5wbGF0Zm9ybSA9PT0gJ3dpbjMyJyB9KQogIGlmIChkaXJlY3Quc3RhdHVzID09PSAwKSByZXR1cm4gJ3BucG0nCiAgY29uc3QgY29yZXBhY2sgPSBydW5TeW5jKCdjb3JlcGFjaycsIFsncG5wbScsICctLXZlcnNpb24nXSwgewogICAgc3RkaW86ICdpZ25vcmUnLAogICAgc2hlbGw6IHByb2Nlc3MucGxhdGZvcm0gPT09ICd3aW4zMicKICB9KQogIGlmIChjb3JlcGFjay5zdGF0dXMgPT09IDApIHJldHVybiAnY29yZXBhY2sgcG5wbScKICBjb25zb2xlLmVycm9yKCfmnKrmib7liLAgcG5wbS9jb3JlcGFja+OAguivt+WFiOWuieijhSBOb2RlLmpzIDIwK++8jOeEtuWQjui/kOihjDogY29yZXBhY2sgZW5hYmxlJykKICBwcm9jZXNzLmV4aXQoMSkKfQoKY29uc3QgcG5wbSA9IGZpbmRQbnBtKCkKaWYgKCFleGlzdHNTeW5jKHBhdGguam9pbihyb290LCAnbm9kZV9tb2R1bGVzJykpKSB7CiAgY29uc29sZS5sb2coJ+mmluasoei/kOihjO+8jOato+WcqOWuieijheS+nei1lu+8iOWPr+iDvemcgOimgeWHoOWIhumSn++8iS4uLicpCiAgY29uc3QgaW5zdGFsbCA9IHNwYXduU3luYyhwbnBtLCBbJ2luc3RhbGwnLCAnLS1mcm96ZW4tbG9ja2ZpbGUnXSwgewogICAgY3dkOiByb290LAogICAgc3RkaW86ICdpbmhlcml0JywKICAgIHNoZWxsOiB0cnVlCiAgfSkKICBpZiAoaW5zdGFsbC5zdGF0dXMgIT09IDApIHByb2Nlc3MuZXhpdChpbnN0YWxsLnN0YXR1cyA/PyAxKQp9Cgphc3luYyBmdW5jdGlvbiB1cCh1cmwsIHRpbWVvdXRNcyA9IDEyMDApIHsKICB0cnkgewogICAgY29uc3QgY29udHJvbGxlciA9IG5ldyBBYm9ydENvbnRyb2xsZXIoKQogICAgY29uc3QgdGltZXIgPSBzZXRUaW1lb3V0KCgpID0+IGNvbnRyb2xsZXIuYWJvcnQoKSwgdGltZW91dE1zKQogICAgY29uc3QgcmVzID0gYXdhaXQgZmV0Y2godXJsLCB7IHNpZ25hbDogY29udHJvbGxlci5zaWduYWwgfSkKICAgIGNsZWFyVGltZW91dCh0aW1lcikKICAgIHJldHVybiByZXMub2sKICB9IGNhdGNoIHsKICAgIHJldHVybiBmYWxzZQogIH0KfQoKZnVuY3Rpb24gc3RhcnQobGFiZWwsIGNvbW1hbmQsIGVudiA9IHt9KSB7CiAgY29uc29sZS5sb2coYFtkZW1vXSDlkK/liqggJHtsYWJlbH06ICR7Y29tbWFuZH1gKQogIGNvbnN0IGNoaWxkID0gc3Bhd24oY29tbWFuZCwgewogICAgY3dkOiByb290LAogICAgc2hlbGw6IHRydWUsCiAgICBlbnY6IHsgLi4ucHJvY2Vzcy5lbnYsIC4uLmVudiB9LAogICAgc3RkaW86ICdpbmhlcml0JywKICAgIHdpbmRvd3NIaWRlOiB0cnVlCiAgfSkKICBjaGlsZHJlbi5wdXNoKHsgbGFiZWwsIGNoaWxkIH0pCiAgY2hpbGQub24oJ2V4aXQnLCAoY29kZSkgPT4gewogICAgaWYgKGNvZGUgJiYgY29kZSAhPT0gMCkgY29uc29sZS5sb2coYFtkZW1vXSAke2xhYmVsfSDpgIDlh7rvvIxjb2RlPSR7Y29kZX1gKQogIH0pCiAgcmV0dXJuIGNoaWxkCn0KCmFzeW5jIGZ1bmN0aW9uIHdhaXQodXJsLCBsYWJlbCwgdGltZW91dE1zID0gNjAwMDApIHsKICBjb25zdCBzdGFydCA9IERhdGUubm93KCkKICB3aGlsZSAoRGF0ZS5ub3coKSAtIHN0YXJ0IDwgdGltZW91dE1zKSB7CiAgICBpZiAoYXdhaXQgdXAodXJsKSkgewogICAgICBjb25zb2xlLmxvZyhgW2RlbW9dICR7bGFiZWx9IOWwsee7qmApCiAgICAgIHJldHVybiB0cnVlCiAgICB9CiAgICBhd2FpdCBuZXcgUHJvbWlzZSgocmVzb2x2ZSkgPT4gc2V0VGltZW91dChyZXNvbHZlLCA2MDApKQogIH0KICBjb25zb2xlLmVycm9yKGBbZGVtb10gJHtsYWJlbH0g5ZCv5Yqo6LaF5pe2OiAke3VybH1gKQogIHJldHVybiBmYWxzZQp9Cgphc3luYyBmdW5jdGlvbiBvcGVuQnJvd3Nlcih1cmwpIHsKICBpZiAobm9Ccm93c2VyKSByZXR1cm4KICBpZiAocHJvY2Vzcy5wbGF0Zm9ybSA9PT0gJ3dpbjMyJykgewogICAgc3Bhd24oJ2NtZCcsIFsnL2MnLCAnc3RhcnQnLCAnJywgdXJsXSwgeyBkZXRhY2hlZDogdHJ1ZSwgc3RkaW86ICdpZ25vcmUnIH0pLnVucmVmKCkKICB9IGVsc2UgaWYgKHByb2Nlc3MucGxhdGZvcm0gPT09ICdkYXJ3aW4nKSB7CiAgICBzcGF3bignb3BlbicsIFt1cmxdLCB7IGRldGFjaGVkOiB0cnVlLCBzdGRpbzogJ2lnbm9yZScgfSkudW5yZWYoKQogIH0gZWxzZSB7CiAgICBzcGF3bigneGRnLW9wZW4nLCBbdXJsXSwgeyBkZXRhY2hlZDogdHJ1ZSwgc3RkaW86ICdpZ25vcmUnIH0pLnVucmVmKCkKICB9Cn0KCmZ1bmN0aW9uIHNhdmVQaWRzKCkgewogIGNvbnN0IGRpciA9IHBhdGguam9pbihyb290LCAnLmRlbW8nKQogIG1rZGlyU3luYyhkaXIsIHsgcmVjdXJzaXZlOiB0cnVlIH0pCiAgd3JpdGVGaWxlU3luYygKICAgIHBhdGguam9pbihkaXIsICdwaWRzLmpzb24nKSwKICAgIEpTT04uc3RyaW5naWZ5KGNoaWxkcmVuLm1hcCgoeyBsYWJlbCwgY2hpbGQgfSkgPT4gKHsgbGFiZWwsIHBpZDogY2hpbGQucGlkIH0pKSwgbnVsbCwgMikKICApCn0KCmZ1bmN0aW9uIGtpbGxUcmVlKHBpZCkgewogIGlmICghcGlkKSByZXR1cm4KICBpZiAocHJvY2Vzcy5wbGF0Zm9ybSA9PT0gJ3dpbjMyJykgewogICAgc3Bhd25TeW5jKCd0YXNra2lsbCcsIFsnL3BpZCcsIFN0cmluZyhwaWQpLCAnL1QnLCAnL0YnXSwgeyBzdGRpbzogJ2lnbm9yZScgfSkKICB9IGVsc2UgewogICAgdHJ5IHsgcHJvY2Vzcy5raWxsKC1waWQsICdTSUdURVJNJykgfSBjYXRjaCB7IC8qIGlnbm9yZSAqLyB9CiAgfQp9CgpsZXQgc3RvcHBpbmcgPSBmYWxzZQpmdW5jdGlvbiBzdG9wKCkgewogIGlmIChzdG9wcGluZykgcmV0dXJuCiAgc3RvcHBpbmcgPSB0cnVlCiAgZm9yIChjb25zdCB7IGNoaWxkIH0gb2YgY2hpbGRyZW4pIGtpbGxUcmVlKGNoaWxkLnBpZCkKICBwcm9jZXNzLmV4aXQoMCkKfQpwcm9jZXNzLm9uKCdTSUdJTlQnLCBzdG9wKQpwcm9jZXNzLm9uKCdTSUdURVJNJywgc3RvcCkKCmlmICghKGF3YWl0IHVwKGAke2FwaX0vaGVhbHRoYCkpKSB7CiAgaWYgKCFyZWFsQXBpKSB7CiAgICBjb25zdCByc3NVcCA9IGF3YWl0IHVwKGBodHRwOi8vMTI3LjAuMC4xOiR7cG9ydHMucnNzfS9lbXB0eS54bWxgKQogICAgaWYgKCFyc3NVcCkgewogICAgICBzdGFydCgn5ryU56S6IFJTUyDmnI3liqEnLCAnbm9kZSBzY3JpcHRzL2RlbW8vZGVtby1yc3Mtc2VydmVyLm1qcycsIHsgREVNT19SU1NfUE9SVDogU3RyaW5nKHBvcnRzLnJzcykgfSkKICAgIH0KICB9CiAgY29uc3QgcnNzUGF0aCA9IGxpdmVSc3MgPyAncnNzLnhtbCcgOiAnZW1wdHkueG1sJwogIHN0YXJ0KAogICAgJ0FQSSDmnI3liqEnLAogICAgYCR7cG5wbX0gLS1maWx0ZXIgQGNhbXB1c21lc2gvc2VydmVyIGV4ZWMgdHN4IHNyYy9pbmRleC50c2AsCiAgICByZWFsQXBpCiAgICAgID8geyBQT1JUOiBTdHJpbmcocG9ydHMuc2VydmVyKSwgQUNUSVZJVElFU19TT1VSQ0U6ICdqeG1lZGlhJyB9CiAgICAgIDogeyBQT1JUOiBTdHJpbmcocG9ydHMuc2VydmVyKSwgQUNUSVZJVElFU19SU1NfVVJMOiBgaHR0cDovLzEyNy4wLjAuMToke3BvcnRzLnJzc30vJHtyc3NQYXRofWAgfQogICkKfQoKaWYgKCEoYXdhaXQgdXAod2ViVXJsKSkpIHsKICBjb25zdCB2aXRlQ29uZmlnID0gcmVhbEFwaSA/ICcnIDogJyAtLWNvbmZpZyB2aXRlLmRlbW8uY29uZmlnLnRzJwogIHN0YXJ0KAogICAgJ+WJjeerryBWaXRlJywKICAgIGAke3BucG19IC0tZmlsdGVyIEBjYW1wdXNtZXNoL3dlYiBleGVjIHZpdGUke3ZpdGVDb25maWd9IC0taG9zdCAke3dlYkhvc3R9IC0tcG9ydCAke3BvcnRzLndlYn1gCiAgKQp9Cgpjb25zdCBhcGlPayA9IGF3YWl0IHdhaXQoYCR7YXBpfS9oZWFsdGhgLCAnQVBJJywgNjAwMDApCmNvbnN0IHdlYk9rID0gYXdhaXQgd2FpdCh3ZWJVcmwsICdXZWInLCA2MDAwMCkKaWYgKCFhcGlPayB8fCAhd2ViT2spIHsKICBmb3IgKGNvbnN0IHsgY2hpbGQgfSBvZiBjaGlsZHJlbikga2lsbFRyZWUoY2hpbGQucGlkKQogIHByb2Nlc3MuZXhpdCgxKQp9Cgpjb25zdCBzZWVkID0gcnVuU3luYygnbm9kZScsIFsnc2NyaXB0cy9kZW1vL2RlbW8tc2VlZC5tanMnXSwgeyBjd2Q6IHJvb3QsIHN0ZGlvOiAnaW5oZXJpdCcgfSkKaWYgKHNlZWQuc3RhdHVzICE9PSAwKSBjb25zb2xlLndhcm4oJ1tkZW1vXSDnp43lrZDmlbDmja7lpLHotKXvvJvlj6/nu6fnu63miYvliqjmvJTnpLonKQoKc2F2ZVBpZHMoKQpjb25zdCBndWlkZSA9IHBhdGguam9pbihyb290LCAnZG9jcycsICdkZW1vJywgJ+a8lOekuuWJp+acrC5odG1sJykKY29uc3QgZ3VpZGVVcmwgPSAnZmlsZTovLy8nICsgZ3VpZGUucmVwbGFjZSgvXFwvZywgJy8nKQphd2FpdCBvcGVuQnJvd3NlcihyZWFsQXBpID8gYCR7d2ViVXJsfS9hY3Rpdml0aWVzYCA6IGAke3dlYlVybH0vd2FsbGApCmlmIChleGlzdHNTeW5jKGd1aWRlKSkgc2V0VGltZW91dCgoKSA9PiBvcGVuQnJvd3NlcihndWlkZVVybCksIDgwMCkKY29uc3QgbGFuSXBzID0gbGFuCiAgPyBPYmplY3QuZW50cmllcyhuZXR3b3JrSW50ZXJmYWNlcygpKS5mbGF0TWFwKChbbmFtZSwgaXRlbXNdKSA9PgogICAgICAoaXRlbXMgPz8gW10pCiAgICAgICAgLmZpbHRlcigoaXRlbSkgPT4gKGl0ZW0uZmFtaWx5ID09PSAnSVB2NCcgfHwgaXRlbS5mYW1pbHkgPT09IDQpICYmICFpdGVtLmludGVybmFsKQogICAgICAgIC5tYXAoKGl0ZW0pID0+ICh7IG5hbWUsIGFkZHJlc3M6IGl0ZW0uYWRkcmVzcyB9KSkKICAgICkKICA6IFtdCgpjb25zb2xlLmxvZygnJykKY29uc29sZS5sb2coJz09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PScpCmNvbnNvbGUubG9nKHJlYWxBcGkgPyAnIENhbXB1c01lc2gg55yf5a6eIEFQSSDmvJTnpLrnjq/looPlt7LlkK/liqgnIDogJyBDYW1wdXNNZXNoIOa8lOekuueOr+Wig+W3suWQr+WKqCcpCmNvbnNvbGUubG9nKGAgIOagoeWbreWimTogICAke3dlYlVybH0vd2FsbGApCmNvbnNvbGUubG9nKGAgIOengeiBijogICAgICR7d2ViVXJsfS9jaGF0ICAg77yI5Y+m5byA5LiA5LiqIEluUHJpdmF0ZSDnqpflj6PlgZrlj4znq6/vvIlgKQpjb25zb2xlLmxvZyhgICDkuozor746ICAgICAke3dlYlVybH0vYWN0aXZpdGllcyR7cmVhbEFwaSA/ICcgIOKGkCBKWE1lZGlhIOecn+WunuaOpeWPoycgOiAnJ31gKQpjb25zb2xlLmxvZyhgICBBSSDphY3nva46ICAke3dlYlVybH0vYWkke3JlYWxBcGkgPyAnICDihpAgT3BlbkNvZGUgR28g55yf5a6e5qih5Z6LJyA6ICcnfWApCmlmIChyZWFsQXBpKSB7CiAgY29uc3QgZW52VGV4dCA9IGV4aXN0c1N5bmMocGF0aC5qb2luKHJvb3QsICcuZW52JykpID8gcmVhZEZpbGVTeW5jKHBhdGguam9pbihyb290LCAnLmVudicpLCAndXRmOCcpIDogJycKICBjb25zb2xlLmxvZyhgICBKWE1lZGlhOiAgJHsvXkpYTUVESUFfVE9LRU49XFMrL20udGVzdChlbnZUZXh0KSA/ICd0b2tlbiDlt7LphY3nva7vvIjmnI3liqHnq68gLmVudu+8iScgOiAn5pyq6YWN572uIHRva2Vu77yM5bCG5Zue6YCAIFJTUyd9YCkKfQppZiAobGFuKSB7CiAgaWYgKGxhbklwcy5sZW5ndGgpIHsKICAgIGZvciAoY29uc3QgeyBuYW1lLCBhZGRyZXNzIH0gb2YgbGFuSXBzKSB7CiAgICAgIGNvbnNvbGUubG9nKGAgIOWxgOWfn+e9keiuv+mXrjogaHR0cDovLyR7YWRkcmVzc306JHtwb3J0cy53ZWJ9L2NoYXQgICgke25hbWV9KWApCiAgICB9CiAgICBjb25zb2xlLmxvZygnICDlj6bkuIDlj7DnlLXohJHvvJrmiZPlvIDkuIrpnaLnmoTlsYDln5/nvZHlnLDlnYAg4oaSIOWKoOWFpeaIv+mXtO+8iOS4jeaYr+aWsOW7uuaIv+mXtO+8iScpCiAgfSBlbHNlIHsKICAgIGNvbnNvbGUubG9nKCcgIOWxgOWfn+e9keiuv+mXrjog5pyq5om+5YiwIElQdjQg5Zyw5Z2A77yM6K+35qOA5p+l572R57uc6YCC6YWN5ZmoJykKICB9Cn0KY29uc29sZS5sb2coJyAg5YGc5q2iOiAgICAg5Y+M5Ye74oCc5YGc5q2i5ryU56S6LmNtZOKAne+8jOaIluWcqOacrOeql+WPo+aMiSBDdHJsK0MnKQpjb25zb2xlLmxvZygnPT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09JykKY29uc29sZS5sb2coJycpCgpzZXRJbnRlcnZhbCgoKSA9PiB7fSwgMSA8PCAzMCkK
+import { spawn, spawnSync } from 'node:child_process'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { networkInterfaces } from 'node:os'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
+process.chdir(root)
+
+const realApi = process.argv.includes('--real-api')
+const lan = process.argv.includes('--lan')
+const webHost = lan ? '0.0.0.0' : '127.0.0.1'
+const liveRss = process.argv.includes('--live-rss')
+const noBrowser = process.argv.includes('--no-browser')
+const ports = { server: 3000, web: 5173, rss: 3100 }
+const api = `http://127.0.0.1:${ports.server}/api/v1`
+const webUrl = `http://127.0.0.1:${ports.web}`
+const children = []
+
+function runSync(command, args, options = {}) {
+  return spawnSync(command, args, { stdio: 'inherit', ...options })
+}
+
+function findPnpm() {
+  const direct = runSync('pnpm', ['--version'], { stdio: 'ignore', shell: process.platform === 'win32' })
+  if (direct.status === 0) return 'pnpm'
+  const corepack = runSync('corepack', ['pnpm', '--version'], {
+    stdio: 'ignore',
+    shell: process.platform === 'win32'
+  })
+  if (corepack.status === 0) return 'corepack pnpm'
+  console.error('未找到 pnpm/corepack。请先安装 Node.js 20+，然后运行: corepack enable')
+  process.exit(1)
+}
+
+const pnpm = findPnpm()
+if (!existsSync(path.join(root, 'node_modules'))) {
+  console.log('首次运行，正在安装依赖（可能需要几分钟）...')
+  const install = spawnSync(pnpm, ['install', '--frozen-lockfile'], {
+    cwd: root,
+    stdio: 'inherit',
+    shell: true
+  })
+  if (install.status !== 0) process.exit(install.status ?? 1)
+}
+
+async function up(url, timeoutMs = 1200) {
+  try {
+    const controller = new AbortController()
+    const timer = setTimeout(() => controller.abort(), timeoutMs)
+    const res = await fetch(url, { signal: controller.signal })
+    clearTimeout(timer)
+    return res.ok
+  } catch {
+    return false
+  }
+}
+
+function start(label, command, env = {}) {
+  console.log(`[demo] 启动 ${label}: ${command}`)
+  const child = spawn(command, {
+    cwd: root,
+    shell: true,
+    env: { ...process.env, ...env },
+    stdio: 'inherit',
+    windowsHide: true
+  })
+  children.push({ label, child })
+  child.on('exit', (code) => {
+    if (code && code !== 0) console.log(`[demo] ${label} 退出，code=${code}`)
+  })
+  return child
+}
+
+async function wait(url, label, timeoutMs = 60000) {
+  const start = Date.now()
+  while (Date.now() - start < timeoutMs) {
+    if (await up(url)) {
+      console.log(`[demo] ${label} 就绪`)
+      return true
+    }
+    await new Promise((resolve) => setTimeout(resolve, 600))
+  }
+  console.error(`[demo] ${label} 启动超时: ${url}`)
+  return false
+}
+
+async function openBrowser(url) {
+  if (noBrowser) return
+  if (process.platform === 'win32') {
+    spawn('cmd', ['/c', 'start', '', url], { detached: true, stdio: 'ignore' }).unref()
+  } else if (process.platform === 'darwin') {
+    spawn('open', [url], { detached: true, stdio: 'ignore' }).unref()
+  } else {
+    spawn('xdg-open', [url], { detached: true, stdio: 'ignore' }).unref()
+  }
+}
+
+function savePids() {
+  const dir = path.join(root, '.demo')
+  mkdirSync(dir, { recursive: true })
+  writeFileSync(
+    path.join(dir, 'pids.json'),
+    JSON.stringify(children.map(({ label, child }) => ({ label, pid: child.pid })), null, 2)
+  )
+}
+
+function killTree(pid) {
+  if (!pid) return
+  if (process.platform === 'win32') {
+    spawnSync('taskkill', ['/pid', String(pid), '/T', '/F'], { stdio: 'ignore' })
+  } else {
+    try { process.kill(-pid, 'SIGTERM') } catch { /* ignore */ }
+  }
+}
+
+let stopping = false
+function stop() {
+  if (stopping) return
+  stopping = true
+  for (const { child } of children) killTree(child.pid)
+  process.exit(0)
+}
+process.on('SIGINT', stop)
+process.on('SIGTERM', stop)
+
+if (!(await up(`${api}/health`))) {
+  if (!realApi) {
+    const rssUp = await up(`http://127.0.0.1:${ports.rss}/empty.xml`)
+    if (!rssUp) {
+      start('演示 RSS 服务', 'node scripts/demo/demo-rss-server.mjs', { DEMO_RSS_PORT: String(ports.rss) })
+    }
+  }
+  const rssPath = liveRss ? 'rss.xml' : 'empty.xml'
+  start(
+    'API 服务',
+    `${pnpm} --filter @campusmesh/server exec tsx src/index.ts`,
+    realApi
+      ? { PORT: String(ports.server), ACTIVITIES_SOURCE: 'jxmedia' }
+      : { PORT: String(ports.server), ACTIVITIES_RSS_URL: `http://127.0.0.1:${ports.rss}/${rssPath}` }
+  )
+}
+
+if (!(await up(webUrl))) {
+  const viteConfig = realApi ? '' : ' --config vite.demo.config.ts'
+  start(
+    '前端 Vite',
+    `${pnpm} --filter @campusmesh/web exec vite${viteConfig} --host ${webHost} --port ${ports.web}`
+  )
+}
+
+const apiOk = await wait(`${api}/health`, 'API', 60000)
+const webOk = await wait(webUrl, 'Web', 60000)
+if (!apiOk || !webOk) {
+  for (const { child } of children) killTree(child.pid)
+  process.exit(1)
+}
+
+const seed = runSync('node', ['scripts/demo/demo-seed.mjs'], { cwd: root, stdio: 'inherit' })
+if (seed.status !== 0) console.warn('[demo] 种子数据失败；可继续手动演示')
+
+savePids()
+const guide = path.join(root, 'docs', 'demo', '演示剧本.html')
+const guideUrl = 'file:///' + guide.replace(/\\/g, '/')
+await openBrowser(realApi ? `${webUrl}/activities` : `${webUrl}/wall`)
+if (existsSync(guide)) setTimeout(() => openBrowser(guideUrl), 800)
+const lanIps = lan
+  ? Object.entries(networkInterfaces()).flatMap(([name, items]) =>
+      (items ?? [])
+        .filter((item) => (item.family === 'IPv4' || item.family === 4) && !item.internal)
+        .map((item) => ({ name, address: item.address }))
+    )
+  : []
+
+console.log('')
+console.log('============================================================')
+console.log(realApi ? ' CampusMesh 真实 API 演示环境已启动' : ' CampusMesh 演示环境已启动')
+console.log(`  校园墙:   ${webUrl}/wall`)
+console.log(`  私聊:     ${webUrl}/chat   （另开一个 InPrivate 窗口做双端）`)
+console.log(`  二课:     ${webUrl}/activities${realApi ? '  ← JXMedia 真实接口' : ''}`)
+console.log(`  AI 配置:  ${webUrl}/ai${realApi ? '  ← OpenCode Go 真实模型' : ''}`)
+if (realApi) {
+  const envText = existsSync(path.join(root, '.env')) ? readFileSync(path.join(root, '.env'), 'utf8') : ''
+  console.log(`  JXMedia:  ${/^JXMEDIA_TOKEN=\S+/m.test(envText) ? 'token 已配置（服务端 .env）' : '未配置 token，将回退 RSS'}`)
+}
+if (lan) {
+  if (lanIps.length) {
+    for (const { name, address } of lanIps) {
+      console.log(`  局域网访问: http://${address}:${ports.web}/chat  (${name})`)
+    }
+    console.log('  另一台电脑：打开上面的局域网地址 → 加入房间（不是新建房间）')
+  } else {
+    console.log('  局域网访问: 未找到 IPv4 地址，请检查网络适配器')
+  }
+}
+console.log('  停止:     双击“停止演示.cmd”，或在本窗口按 Ctrl+C')
+console.log('============================================================')
+console.log('')
+
+setInterval(() => {}, 1 << 30)

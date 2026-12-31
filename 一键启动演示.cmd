@@ -1,1 +1,12 @@
-QGVjaG8gb2ZmCmNoY3AgNjUwMDEgPm51bApjZCAvZCAiJX5kcDAiCnRpdGxlIENhbXB1c01lc2gg55yf5a6eIEFQSSDmvJTnpLoKbm9kZSAic2NyaXB0c1xkZW1vXHN0b3AtZGVtby5tanMiID5udWwgMj4mMQp0aW1lb3V0IC90IDMgL25vYnJlYWsgPm51bApub2RlICJzY3JpcHRzXGRlbW9cc3RhcnQtZGVtby5tanMiIC0tcmVhbC1hcGkgLS1sYW4KaWYgZXJyb3JsZXZlbCAxICgKICBlY2hvLgogIGVjaG8g5ZCv5Yqo5aSx6LSl77ya6K+35qOA5p+lIE5vZGUuanPjgIFwbnBt44CB572R57uc77yM5Lul5Y+KIC5lbnYg5Lit55qEIEpYTUVESUFfVE9LRU4gLyBMTE1fQVBJX0tFWeOAggogIHBhdXNlCikK
+@echo off
+chcp 65001 >nul
+cd /d "%~dp0"
+title CampusMesh 真实 API 演示
+node "scripts\demo\stop-demo.mjs" >nul 2>&1
+timeout /t 3 /nobreak >nul
+node "scripts\demo\start-demo.mjs" --real-api --lan
+if errorlevel 1 (
+  echo.
+  echo 启动失败：请检查 Node.js、pnpm、网络，以及 .env 中的 JXMEDIA_TOKEN / LLM_API_KEY。
+  pause
+)

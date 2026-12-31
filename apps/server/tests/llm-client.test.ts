@@ -1,1 +1,57 @@
-aW1wb3J0IHsgZGVzY3JpYmUsIGV4cGVjdCwgaXQsIHZpIH0gZnJvbSAndml0ZXN0JwppbXBvcnQgdHlwZSB7IENoYXRNZXNzYWdlIH0gZnJvbSAnQGNhbXB1c21lc2gvc2hhcmVkJwppbXBvcnQgeyBsb2FkQWlDb25maWcgfSBmcm9tICcuLi9zcmMvY29uZmlnL2VudicKaW1wb3J0IHsgTGxtQ2xpZW50IH0gZnJvbSAnLi4vc3JjL2FpL2xsbS1jbGllbnQnCgpjb25zdCBNRVNTQUdFUzogQ2hhdE1lc3NhZ2VbXSA9IFt7IHJvbGU6ICd1c2VyJywgY29udGVudDogJ2hpJyB9XQoKZnVuY3Rpb24gbW9ja0NoYXRGZXRjaCgpIHsKICByZXR1cm4gdmkuZm4oCiAgICBhc3luYyAoX3VybDogc3RyaW5nIHwgVVJMIHwgUmVxdWVzdCwgX2luaXQ/OiBSZXF1ZXN0SW5pdCk6IFByb21pc2U8UmVzcG9uc2U+ID0+CiAgICAgIG5ldyBSZXNwb25zZShKU09OLnN0cmluZ2lmeSh7IGNob2ljZXM6IFt7IG1lc3NhZ2U6IHsgY29udGVudDogJ29rJyB9IH1dIH0pLCB7CiAgICAgICAgc3RhdHVzOiAyMDAsCiAgICAgICAgaGVhZGVyczogeyAnQ29udGVudC1UeXBlJzogJ2FwcGxpY2F0aW9uL2pzb24nIH0KICAgICAgfSkKICApCn0KCmFzeW5jIGZ1bmN0aW9uIGhlYWRlcnNGb3IoZW52OiBOb2RlSlMuUHJvY2Vzc0Vudik6IFByb21pc2U8UmVjb3JkPHN0cmluZywgc3RyaW5nPj4gewogIGNvbnN0IGZldGNoTW9jayA9IG1vY2tDaGF0RmV0Y2goKQogIGNvbnN0IGNsaWVudCA9IG5ldyBMbG1DbGllbnQobG9hZEFpQ29uZmlnKGVudiksIGZldGNoTW9jaykKICBhd2FpdCBjbGllbnQuY2hhdChNRVNTQUdFUykKICBleHBlY3QoZmV0Y2hNb2NrKS50b0hhdmVCZWVuQ2FsbGVkVGltZXMoMSkKICBjb25zdCBpbml0ID0gZmV0Y2hNb2NrLm1vY2suY2FsbHNbMF1bMV0gYXMgUmVxdWVzdEluaXQKICByZXR1cm4gaW5pdC5oZWFkZXJzIGFzIFJlY29yZDxzdHJpbmcsIHN0cmluZz4KfQoKZGVzY3JpYmUoJ0xsbUNsaWVudCBzZXNzaW9uIGhlYWRlcicsICgpID0+IHsKICBpdCgnc2VuZHMgeC1vcGVuY29kZS1zZXNzaW9uIHdoZW4gYW4gZXhwbGljaXQgc2Vzc2lvbiBpZCBpcyBjb25maWd1cmVkJywgYXN5bmMgKCkgPT4gewogICAgY29uc3QgaGVhZGVycyA9IGF3YWl0IGhlYWRlcnNGb3IoewogICAgICBMTE1fQVBJX0tFWTogJ3NrLWxpdmUnLAogICAgICBMTE1fQkFTRV9VUkw6ICdodHRwczovL2FwaS5kZWVwc2Vlay5jb20vdjEnLAogICAgICBMTE1fU0VTU0lPTl9JRDogJ3Nlc19jdXN0b20nCiAgICB9KQoKICAgIGV4cGVjdChoZWFkZXJzWyd4LW9wZW5jb2RlLXNlc3Npb24nXSkudG9CZSgnc2VzX2N1c3RvbScpCiAgICBleHBlY3QoaGVhZGVycy5BdXRob3JpemF0aW9uKS50b0JlKCdCZWFyZXIgc2stbGl2ZScpCiAgfSkKCiAgaXQoJ29taXRzIHgtb3BlbmNvZGUtc2Vzc2lvbiBmb3Igb3JkaW5hcnkgYmFzZXMgd2l0aG91dCBhIHNlc3Npb24gaWQnLCBhc3luYyAoKSA9PiB7CiAgICBjb25zdCBoZWFkZXJzID0gYXdhaXQgaGVhZGVyc0Zvcih7CiAgICAgIExMTV9BUElfS0VZOiAnc2stbGl2ZScsCiAgICAgIExMTV9CQVNFX1VSTDogJ2h0dHBzOi8vYXBpLmRlZXBzZWVrLmNvbS92MScKICAgIH0pCgogICAgZXhwZWN0KGhlYWRlcnMpLm5vdC50b0hhdmVQcm9wZXJ0eSgneC1vcGVuY29kZS1zZXNzaW9uJykKICAgIGV4cGVjdChoZWFkZXJzLkF1dGhvcml6YXRpb24pLnRvQmUoJ0JlYXJlciBzay1saXZlJykKICB9KQoKICBpdCgnYXV0by1kZXRlY3RzIGFuIG9wZW5jb2RlLmFpIGJhc2UgYW5kIHNlbmRzIHgtb3BlbmNvZGUtc2Vzc2lvbicsIGFzeW5jICgpID0+IHsKICAgIGNvbnN0IGhlYWRlcnMgPSBhd2FpdCBoZWFkZXJzRm9yKHsKICAgICAgTExNX0FQSV9LRVk6ICdzay1saXZlJywKICAgICAgTExNX0JBU0VfVVJMOiAnaHR0cHM6Ly9vcGVuY29kZS5haS9pbmZlcmVuY2UvZ28vb3BlbmFpL3YxJwogICAgfSkKCiAgICBleHBlY3QoaGVhZGVyc1sneC1vcGVuY29kZS1zZXNzaW9uJ10pLnRvQmUoJ3Nlc19jYW1wdXNtZXNoJykKICB9KQp9KQo=
+import { describe, expect, it, vi } from 'vitest'
+import type { ChatMessage } from '@campusmesh/shared'
+import { loadAiConfig } from '../src/config/env'
+import { LlmClient } from '../src/ai/llm-client'
+
+const MESSAGES: ChatMessage[] = [{ role: 'user', content: 'hi' }]
+
+function mockChatFetch() {
+  return vi.fn(
+    async (_url: string | URL | Request, _init?: RequestInit): Promise<Response> =>
+      new Response(JSON.stringify({ choices: [{ message: { content: 'ok' } }] }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' }
+      })
+  )
+}
+
+async function headersFor(env: NodeJS.ProcessEnv): Promise<Record<string, string>> {
+  const fetchMock = mockChatFetch()
+  const client = new LlmClient(loadAiConfig(env), fetchMock)
+  await client.chat(MESSAGES)
+  expect(fetchMock).toHaveBeenCalledTimes(1)
+  const init = fetchMock.mock.calls[0][1] as RequestInit
+  return init.headers as Record<string, string>
+}
+
+describe('LlmClient session header', () => {
+  it('sends x-opencode-session when an explicit session id is configured', async () => {
+    const headers = await headersFor({
+      LLM_API_KEY: 'sk-live',
+      LLM_BASE_URL: 'https://api.deepseek.com/v1',
+      LLM_SESSION_ID: 'ses_custom'
+    })
+
+    expect(headers['x-opencode-session']).toBe('ses_custom')
+    expect(headers.Authorization).toBe('Bearer sk-live')
+  })
+
+  it('omits x-opencode-session for ordinary bases without a session id', async () => {
+    const headers = await headersFor({
+      LLM_API_KEY: 'sk-live',
+      LLM_BASE_URL: 'https://api.deepseek.com/v1'
+    })
+
+    expect(headers).not.toHaveProperty('x-opencode-session')
+    expect(headers.Authorization).toBe('Bearer sk-live')
+  })
+
+  it('auto-detects an opencode.ai base and sends x-opencode-session', async () => {
+    const headers = await headersFor({
+      LLM_API_KEY: 'sk-live',
+      LLM_BASE_URL: 'https://opencode.ai/inference/go/openai/v1'
+    })
+
+    expect(headers['x-opencode-session']).toBe('ses_campusmesh')
+  })
+})

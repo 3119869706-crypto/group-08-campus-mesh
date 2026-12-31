@@ -1,1 +1,12 @@
-QGVjaG8gb2ZmCmNoY3AgNjUwMDEgPm51bApjZCAvZCAiJX5kcDAiCnRpdGxlIENhbXB1c01lc2gg5qC35L6L5qih5byP5ryU56S6Cm5vZGUgInNjcmlwdHNcZGVtb1xzdG9wLWRlbW8ubWpzIiA+bnVsIDI+JjEKdGltZW91dCAvdCAzIC9ub2JyZWFrID5udWwKbm9kZSAic2NyaXB0c1xkZW1vXHN0YXJ0LWRlbW8ubWpzIgppZiBlcnJvcmxldmVsIDEgKAogIGVjaG8uCiAgZWNobyDlkK/liqjlpLHotKXvvJror7fmo4Dmn6UgTm9kZS5qc+OAgXBucG0g5ZKM572R57uc5ZCO6YeN6K+V44CCCiAgcGF1c2UKKQo=
+@echo off
+chcp 65001 >nul
+cd /d "%~dp0"
+title CampusMesh 样例模式演示
+node "scripts\demo\stop-demo.mjs" >nul 2>&1
+timeout /t 3 /nobreak >nul
+node "scripts\demo\start-demo.mjs"
+if errorlevel 1 (
+  echo.
+  echo 启动失败：请检查 Node.js、pnpm 和网络后重试。
+  pause
+)

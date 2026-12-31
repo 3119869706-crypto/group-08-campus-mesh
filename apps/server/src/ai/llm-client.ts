@@ -1,1 +1,166 @@
-aW1wb3J0IHR5cGUgeyBDaGF0TWVzc2FnZSB9IGZyb20gJ0BjYW1wdXNtZXNoL3NoYXJlZCcKaW1wb3J0IHR5cGUgeyBBaUNvbmZpZyB9IGZyb20gJy4uL2NvbmZpZy9lbnYnCgovKioKICogT3BlbkFJIOWFvOWuuSBMTE0g5a6i5oi356uv77yISXNzdWUgIzEz77yJ44CCCiAqIC0g5LuF5Zyo5pyN5Yqh56uv5L2/55So77yM5pC65bimIEF1dGhvcml6YXRpb246IEJlYXJlciA8a2V5PgogKiAtIOaUr+aMgSBTU0Ug5rWB5byP77yIc3RyZWFtPXRydWXvvInkuI7kuIDmrKHmgKfov5Tlm57vvIhzdHJlYW09ZmFsc2XvvIkKICogLSDotoXml7bnlLEgQWJvcnRDb250cm9sbGVyIOaOp+WItu+8m2ZldGNoIOWPr+azqOWFpe+8jOS+v+S6juWNlea1iyBtb2NrCiAqLwoKZXhwb3J0IGludGVyZmFjZSBTdHJlYW1DaGF0T3B0aW9ucyB7CiAgbW9kZWw/OiBzdHJpbmcKICB0ZW1wZXJhdHVyZT86IG51bWJlcgogIHNpZ25hbD86IEFib3J0U2lnbmFsCn0KCmV4cG9ydCBpbnRlcmZhY2UgU3RyZWFtRGVsdGEgewogIGNvbnRlbnQ6IHN0cmluZwogIC8qKiDkuIrmuLjnu5PmnZ/ml7blm57kvKDnmoTnlKjph4/vvIjoi6XmnInvvIkgKi8KICB1c2FnZT86IHsgcHJvbXB0VG9rZW5zPzogbnVtYmVyOyBjb21wbGV0aW9uVG9rZW5zPzogbnVtYmVyIH0KfQoKZXhwb3J0IGNsYXNzIExsbUNsaWVudCB7CiAgY29uc3RydWN0b3IoCiAgICBwcml2YXRlIHJlYWRvbmx5IGNvbmZpZzogQWlDb25maWcsCiAgICBwcml2YXRlIHJlYWRvbmx5IGZldGNoSW1wbDogdHlwZW9mIGZldGNoID0gZmV0Y2gKICApIHt9CgogIHByaXZhdGUgYnVpbGRCb2R5KG1lc3NhZ2VzOiBDaGF0TWVzc2FnZVtdLCBvcHRzOiBTdHJlYW1DaGF0T3B0aW9ucywgc3RyZWFtOiBib29sZWFuKSB7CiAgICByZXR1cm4gewogICAgICBtb2RlbDogb3B0cy5tb2RlbCA/PyB0aGlzLmNvbmZpZy5tb2RlbCwKICAgICAgbWVzc2FnZXMsCiAgICAgIHRlbXBlcmF0dXJlOiBvcHRzLnRlbXBlcmF0dXJlID8/IDAuNywKICAgICAgc3RyZWFtLAogICAgICAuLi4oc3RyZWFtID8geyBzdHJlYW1fb3B0aW9uczogeyBpbmNsdWRlX3VzYWdlOiB0cnVlIH0gfSA6IHt9KQogICAgfQogIH0KCiAgcHJpdmF0ZSBoZWFkZXJzKCk6IFJlY29yZDxzdHJpbmcsIHN0cmluZz4gewogICAgcmV0dXJuIHsKICAgICAgJ0NvbnRlbnQtVHlwZSc6ICdhcHBsaWNhdGlvbi9qc29uJywKICAgICAgQXV0aG9yaXphdGlvbjogYEJlYXJlciAke3RoaXMuY29uZmlnLmFwaUtleX1gLAogICAgICAuLi4odGhpcy5jb25maWcuc2Vzc2lvbklkID8geyAneC1vcGVuY29kZS1zZXNzaW9uJzogdGhpcy5jb25maWcuc2Vzc2lvbklkIH0gOiB7fSkKICAgIH0KICB9CgogIC8qKiDmtYHlvI/lr7nor53vvJphc3luYyBnZW5lcmF0b3Ig6YCQ5q61IHlpZWxkIOaWh+acrOWinumHjyAqLwogIGFzeW5jICpzdHJlYW1DaGF0KAogICAgbWVzc2FnZXM6IENoYXRNZXNzYWdlW10sCiAgICBvcHRzOiBTdHJlYW1DaGF0T3B0aW9ucyA9IHt9CiAgKTogQXN5bmNHZW5lcmF0b3I8U3RyZWFtRGVsdGEsIHZvaWQsIHVua25vd24+IHsKICAgIGNvbnN0IGNvbnRyb2xsZXIgPSBuZXcgQWJvcnRDb250cm9sbGVyKCkKICAgIGNvbnN0IHRpbWVyID0gc2V0VGltZW91dCgoKSA9PiBjb250cm9sbGVyLmFib3J0KCksIHRoaXMuY29uZmlnLnRpbWVvdXRNcykKICAgIC8vIOiLpeWklumDqCBzaWduYWwg6Kem5Y+R77yM6IGU5Yqo5Y+W5raI5YaF6YOo6K+35rGCCiAgICBvcHRzLnNpZ25hbD8uYWRkRXZlbnRMaXN0ZW5lcignYWJvcnQnLCAoKSA9PiBjb250cm9sbGVyLmFib3J0KCksIHsgb25jZTogdHJ1ZSB9KQoKICAgIGxldCByZXM6IFJlc3BvbnNlCiAgICB0cnkgewogICAgICByZXMgPSBhd2FpdCB0aGlzLmZldGNoSW1wbChgJHt0aGlzLmNvbmZpZy5iYXNlVXJsfS9jaGF0L2NvbXBsZXRpb25zYCwgewogICAgICAgIG1ldGhvZDogJ1BPU1QnLAogICAgICAgIGhlYWRlcnM6IHRoaXMuaGVhZGVycygpLAogICAgICAgIGJvZHk6IEpTT04uc3RyaW5naWZ5KHRoaXMuYnVpbGRCb2R5KG1lc3NhZ2VzLCBvcHRzLCB0cnVlKSksCiAgICAgICAgc2lnbmFsOiBjb250cm9sbGVyLnNpZ25hbAogICAgICB9KQogICAgfSBjYXRjaCAoZXJyKSB7CiAgICAgIGNsZWFyVGltZW91dCh0aW1lcikKICAgICAgaWYgKGVyciBpbnN0YW5jZW9mIEVycm9yICYmIGVyci5uYW1lID09PSAnQWJvcnRFcnJvcicpIHsKICAgICAgICB0aHJvdyBuZXcgTGxtVGltZW91dEVycm9yKCdMTE0g6K+35rGC6LaF5pe2JykKICAgICAgfQogICAgICB0aHJvdyBuZXcgTGxtVXBzdHJlYW1FcnJvcihg5peg5rOV6L+e5o6lIExMTSDmnI3liqHvvJokeyhlcnIgYXMgRXJyb3IpLm1lc3NhZ2V9YCkKICAgIH0KCiAgICBpZiAoIXJlcy5vayB8fCAhcmVzLmJvZHkpIHsKICAgICAgY2xlYXJUaW1lb3V0KHRpbWVyKQogICAgICBjb25zdCB0ZXh0ID0gYXdhaXQgcmVzLnRleHQoKS5jYXRjaCgoKSA9PiAnJykKICAgICAgdGhyb3cgbmV3IExsbVVwc3RyZWFtRXJyb3IoYExMTSDkuIrmuLjov5Tlm54gJHtyZXMuc3RhdHVzfe+8miR7dGV4dC5zbGljZSgwLCAzMDApfWApCiAgICB9CgogICAgdHJ5IHsKICAgICAgY29uc3QgcmVhZGVyID0gcmVzLmJvZHkuZ2V0UmVhZGVyKCkKICAgICAgY29uc3QgZGVjb2RlciA9IG5ldyBUZXh0RGVjb2RlcigpCiAgICAgIGxldCBidWZmZXIgPSAnJwogICAgICBsZXQgdXNhZ2U6IFN0cmVhbURlbHRhWyd1c2FnZSddCgogICAgICB3aGlsZSAodHJ1ZSkgewogICAgICAgIGNvbnN0IHsgZG9uZSwgdmFsdWUgfSA9IGF3YWl0IHJlYWRlci5yZWFkKCkKICAgICAgICBpZiAoZG9uZSkgYnJlYWsKICAgICAgICBidWZmZXIgKz0gZGVjb2Rlci5kZWNvZGUodmFsdWUsIHsgc3RyZWFtOiB0cnVlIH0pCiAgICAgICAgY29uc3QgbGluZXMgPSBidWZmZXIuc3BsaXQoJ1xuJykKICAgICAgICBidWZmZXIgPSBsaW5lcy5wb3AoKSA/PyAnJwoKICAgICAgICBmb3IgKGNvbnN0IHJhd0xpbmUgb2YgbGluZXMpIHsKICAgICAgICAgIGNvbnN0IGxpbmUgPSByYXdMaW5lLnRyaW0oKQogICAgICAgICAgaWYgKCFsaW5lLnN0YXJ0c1dpdGgoJ2RhdGE6JykpIGNvbnRpbnVlCiAgICAgICAgICBjb25zdCBkYXRhID0gbGluZS5zbGljZSg1KS50cmltKCkKICAgICAgICAgIGlmIChkYXRhID09PSAnW0RPTkVdJykgewogICAgICAgICAgICByZXR1cm4KICAgICAgICAgIH0KICAgICAgICAgIHRyeSB7CiAgICAgICAgICAgIGNvbnN0IGpzb24gPSBKU09OLnBhcnNlKGRhdGEpIGFzIHsKICAgICAgICAgICAgICBjaG9pY2VzPzogQXJyYXk8eyBkZWx0YT86IHsgY29udGVudD86IHN0cmluZyB9IH0+CiAgICAgICAgICAgICAgdXNhZ2U/OiB7IHByb21wdF90b2tlbnM/OiBudW1iZXI7IGNvbXBsZXRpb25fdG9rZW5zPzogbnVtYmVyIH0KICAgICAgICAgICAgfQogICAgICAgICAgICBjb25zdCBjb250ZW50ID0ganNvbi5jaG9pY2VzPy5bMF0/LmRlbHRhPy5jb250ZW50CiAgICAgICAgICAgIGlmIChjb250ZW50KSB5aWVsZCB7IGNvbnRlbnQgfQogICAgICAgICAgICBpZiAoanNvbi51c2FnZSkgewogICAgICAgICAgICAgIHVzYWdlID0gewogICAgICAgICAgICAgICAgcHJvbXB0VG9rZW5zOiBqc29uLnVzYWdlLnByb21wdF90b2tlbnMsCiAgICAgICAgICAgICAgICBjb21wbGV0aW9uVG9rZW5zOiBqc29uLnVzYWdlLmNvbXBsZXRpb25fdG9rZW5zCiAgICAgICAgICAgICAgfQogICAgICAgICAgICB9CiAgICAgICAgICB9IGNhdGNoIHsKICAgICAgICAgICAgLy8g5b+955Wl5b+D6LezL+S4jeWujOaVtCBKU09OIOihjAogICAgICAgICAgfQogICAgICAgIH0KICAgICAgfQogICAgICBpZiAodXNhZ2UpIHlpZWxkIHsgY29udGVudDogJycsIHVzYWdlIH0KICAgIH0gY2F0Y2ggKGVycikgewogICAgICBpZiAoZXJyIGluc3RhbmNlb2YgTGxtVGltZW91dEVycm9yIHx8IGVyciBpbnN0YW5jZW9mIExsbVVwc3RyZWFtRXJyb3IpIHRocm93IGVycgogICAgICBpZiAoZXJyIGluc3RhbmNlb2YgRXJyb3IgJiYgZXJyLm5hbWUgPT09ICdBYm9ydEVycm9yJykgdGhyb3cgbmV3IExsbVRpbWVvdXRFcnJvcignTExNIOa1geW8j+ivu+WPlui2heaXticpCiAgICAgIHRocm93IG5ldyBMbG1VcHN0cmVhbUVycm9yKGDor7vlj5YgTExNIOa1geWksei0pe+8miR7KGVyciBhcyBFcnJvcikubWVzc2FnZX1gKQogICAgfSBmaW5hbGx5IHsKICAgICAgY2xlYXJUaW1lb3V0KHRpbWVyKQogICAgfQogIH0KCiAgLyoqIOmdnua1geW8j+Wvueivne+8iOmZjee6py/mtYvor5XnlKjvvIkgKi8KICBhc3luYyBjaGF0KG1lc3NhZ2VzOiBDaGF0TWVzc2FnZVtdLCBvcHRzOiBTdHJlYW1DaGF0T3B0aW9ucyA9IHt9KTogUHJvbWlzZTxzdHJpbmc+IHsKICAgIGNvbnN0IGNvbnRyb2xsZXIgPSBuZXcgQWJvcnRDb250cm9sbGVyKCkKICAgIGNvbnN0IHRpbWVyID0gc2V0VGltZW91dCgoKSA9PiBjb250cm9sbGVyLmFib3J0KCksIHRoaXMuY29uZmlnLnRpbWVvdXRNcykKICAgIG9wdHMuc2lnbmFsPy5hZGRFdmVudExpc3RlbmVyKCdhYm9ydCcsICgpID0+IGNvbnRyb2xsZXIuYWJvcnQoKSwgeyBvbmNlOiB0cnVlIH0pCiAgICB0cnkgewogICAgICBjb25zdCByZXMgPSBhd2FpdCB0aGlzLmZldGNoSW1wbChgJHt0aGlzLmNvbmZpZy5iYXNlVXJsfS9jaGF0L2NvbXBsZXRpb25zYCwgewogICAgICAgIG1ldGhvZDogJ1BPU1QnLAogICAgICAgIGhlYWRlcnM6IHRoaXMuaGVhZGVycygpLAogICAgICAgIGJvZHk6IEpTT04uc3RyaW5naWZ5KHRoaXMuYnVpbGRCb2R5KG1lc3NhZ2VzLCBvcHRzLCBmYWxzZSkpLAogICAgICAgIHNpZ25hbDogY29udHJvbGxlci5zaWduYWwKICAgICAgfSkKICAgICAgaWYgKCFyZXMub2spIHsKICAgICAgICBjb25zdCB0ZXh0ID0gYXdhaXQgcmVzLnRleHQoKS5jYXRjaCgoKSA9PiAnJykKICAgICAgICB0aHJvdyBuZXcgTGxtVXBzdHJlYW1FcnJvcihgTExNIOS4iua4uOi/lOWbniAke3Jlcy5zdGF0dXN977yaJHt0ZXh0LnNsaWNlKDAsIDMwMCl9YCkKICAgICAgfQogICAgICBjb25zdCBqc29uID0gKGF3YWl0IHJlcy5qc29uKCkpIGFzIHsgY2hvaWNlcz86IEFycmF5PHsgbWVzc2FnZT86IHsgY29udGVudD86IHN0cmluZyB9IH0+IH0KICAgICAgcmV0dXJuIGpzb24uY2hvaWNlcz8uWzBdPy5tZXNzYWdlPy5jb250ZW50ID8/ICcnCiAgICB9IGNhdGNoIChlcnIpIHsKICAgICAgaWYgKGVyciBpbnN0YW5jZW9mIEVycm9yICYmIGVyci5uYW1lID09PSAnQWJvcnRFcnJvcicpIHRocm93IG5ldyBMbG1UaW1lb3V0RXJyb3IoJ0xMTSDor7fmsYLotoXml7YnKQogICAgICB0aHJvdyBlcnIKICAgIH0gZmluYWxseSB7CiAgICAgIGNsZWFyVGltZW91dCh0aW1lcikKICAgIH0KICB9Cn0KCmV4cG9ydCBjbGFzcyBMbG1UaW1lb3V0RXJyb3IgZXh0ZW5kcyBFcnJvciB7CiAgY29uc3RydWN0b3IobWVzc2FnZTogc3RyaW5nKSB7CiAgICBzdXBlcihtZXNzYWdlKQogICAgdGhpcy5uYW1lID0gJ0xsbVRpbWVvdXRFcnJvcicKICB9Cn0KCmV4cG9ydCBjbGFzcyBMbG1VcHN0cmVhbUVycm9yIGV4dGVuZHMgRXJyb3IgewogIGNvbnN0cnVjdG9yKG1lc3NhZ2U6IHN0cmluZykgewogICAgc3VwZXIobWVzc2FnZSkKICAgIHRoaXMubmFtZSA9ICdMbG1VcHN0cmVhbUVycm9yJwogIH0KfQo=
+import type { ChatMessage } from '@campusmesh/shared'
+import type { AiConfig } from '../config/env'
+
+/**
+ * OpenAI 兼容 LLM 客户端（Issue #13）。
+ * - 仅在服务端使用，携带 Authorization: Bearer <key>
+ * - 支持 SSE 流式（stream=true）与一次性返回（stream=false）
+ * - 超时由 AbortController 控制；fetch 可注入，便于单测 mock
+ */
+
+export interface StreamChatOptions {
+  model?: string
+  temperature?: number
+  signal?: AbortSignal
+}
+
+export interface StreamDelta {
+  content: string
+  /** 上游结束时回传的用量（若有） */
+  usage?: { promptTokens?: number; completionTokens?: number }
+}
+
+export class LlmClient {
+  constructor(
+    private readonly config: AiConfig,
+    private readonly fetchImpl: typeof fetch = fetch
+  ) {}
+
+  private buildBody(messages: ChatMessage[], opts: StreamChatOptions, stream: boolean) {
+    return {
+      model: opts.model ?? this.config.model,
+      messages,
+      temperature: opts.temperature ?? 0.7,
+      stream,
+      ...(stream ? { stream_options: { include_usage: true } } : {})
+    }
+  }
+
+  private headers(): Record<string, string> {
+    return {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${this.config.apiKey}`,
+      ...(this.config.sessionId ? { 'x-opencode-session': this.config.sessionId } : {})
+    }
+  }
+
+  /** 流式对话：async generator 逐段 yield 文本增量 */
+  async *streamChat(
+    messages: ChatMessage[],
+    opts: StreamChatOptions = {}
+  ): AsyncGenerator<StreamDelta, void, unknown> {
+    const controller = new AbortController()
+    const timer = setTimeout(() => controller.abort(), this.config.timeoutMs)
+    // 若外部 signal 触发，联动取消内部请求
+    opts.signal?.addEventListener('abort', () => controller.abort(), { once: true })
+
+    let res: Response
+    try {
+      res = await this.fetchImpl(`${this.config.baseUrl}/chat/completions`, {
+        method: 'POST',
+        headers: this.headers(),
+        body: JSON.stringify(this.buildBody(messages, opts, true)),
+        signal: controller.signal
+      })
+    } catch (err) {
+      clearTimeout(timer)
+      if (err instanceof Error && err.name === 'AbortError') {
+        throw new LlmTimeoutError('LLM 请求超时')
+      }
+      throw new LlmUpstreamError(`无法连接 LLM 服务：${(err as Error).message}`)
+    }
+
+    if (!res.ok || !res.body) {
+      clearTimeout(timer)
+      const text = await res.text().catch(() => '')
+      throw new LlmUpstreamError(`LLM 上游返回 ${res.status}：${text.slice(0, 300)}`)
+    }
+
+    try {
+      const reader = res.body.getReader()
+      const decoder = new TextDecoder()
+      let buffer = ''
+      let usage: StreamDelta['usage']
+
+      while (true) {
+        const { done, value } = await reader.read()
+        if (done) break
+        buffer += decoder.decode(value, { stream: true })
+        const lines = buffer.split('\n')
+        buffer = lines.pop() ?? ''
+
+        for (const rawLine of lines) {
+          const line = rawLine.trim()
+          if (!line.startsWith('data:')) continue
+          const data = line.slice(5).trim()
+          if (data === '[DONE]') {
+            return
+          }
+          try {
+            const json = JSON.parse(data) as {
+              choices?: Array<{ delta?: { content?: string } }>
+              usage?: { prompt_tokens?: number; completion_tokens?: number }
+            }
+            const content = json.choices?.[0]?.delta?.content
+            if (content) yield { content }
+            if (json.usage) {
+              usage = {
+                promptTokens: json.usage.prompt_tokens,
+                completionTokens: json.usage.completion_tokens
+              }
+            }
+          } catch {
+            // 忽略心跳/不完整 JSON 行
+          }
+        }
+      }
+      if (usage) yield { content: '', usage }
+    } catch (err) {
+      if (err instanceof LlmTimeoutError || err instanceof LlmUpstreamError) throw err
+      if (err instanceof Error && err.name === 'AbortError') throw new LlmTimeoutError('LLM 流式读取超时')
+      throw new LlmUpstreamError(`读取 LLM 流失败：${(err as Error).message}`)
+    } finally {
+      clearTimeout(timer)
+    }
+  }
+
+  /** 非流式对话（降级/测试用） */
+  async chat(messages: ChatMessage[], opts: StreamChatOptions = {}): Promise<string> {
+    const controller = new AbortController()
+    const timer = setTimeout(() => controller.abort(), this.config.timeoutMs)
+    opts.signal?.addEventListener('abort', () => controller.abort(), { once: true })
+    try {
+      const res = await this.fetchImpl(`${this.config.baseUrl}/chat/completions`, {
+        method: 'POST',
+        headers: this.headers(),
+        body: JSON.stringify(this.buildBody(messages, opts, false)),
+        signal: controller.signal
+      })
+      if (!res.ok) {
+        const text = await res.text().catch(() => '')
+        throw new LlmUpstreamError(`LLM 上游返回 ${res.status}：${text.slice(0, 300)}`)
+      }
+      const json = (await res.json()) as { choices?: Array<{ message?: { content?: string } }> }
+      return json.choices?.[0]?.message?.content ?? ''
+    } catch (err) {
+      if (err instanceof Error && err.name === 'AbortError') throw new LlmTimeoutError('LLM 请求超时')
+      throw err
+    } finally {
+      clearTimeout(timer)
+    }
+  }
+}
+
+export class LlmTimeoutError extends Error {
+  constructor(message: string) {
+    super(message)
+    this.name = 'LlmTimeoutError'
+  }
+}
+
+export class LlmUpstreamError extends Error {
+  constructor(message: string) {
+    super(message)
+    this.name = 'LlmUpstreamError'
+  }
+}

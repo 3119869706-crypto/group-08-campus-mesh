@@ -1,1 +1,37 @@
-WwogIHsKICAgICJhY3Rpdml0eUlkIjogIjIxMzgyMTM0ODA3NDc2MTgzMDUiLAogICAgImFjdGl2aXR5TmFtZSI6ICIyMDI25bm05paH5a2m6ZmiMTLmnIjlr53lrqTlronlhajmlofmmI7lrqPkvKDmtLvliqgiLAogICAgIm1haW50YWluZXJOYW1lIjogIuaWh+WtpumZoiIsCiAgICAiYWN0aXZpdHlDbGFzc2lmeU5hbWUiOiAi5b+X5oS/5YWs55uK57G7IiwKICAgICJhY3Rpdml0eVN0YXJ0VGltZSI6ICIyMDI2LTEyLTMxIDE3OjU4OjQxIiwKICAgICJhY3Rpdml0eUVuZFRpbWUiOiAiMjAyNi0xMi0zMSAyMzo1OTozOCIsCiAgICAiYWN0aXZpdHlMb2NhdGlvbiI6ICLmloflrabpmaLlhajkvZPlrabnlJ/lr53lrqQiLAogICAgImFjdGl2aXR5TXNnIjogIuaWh+WtpumZojIwMjblubQxMuaciOafpeWvnSIsCiAgICAiY3JlYXRlVGltZSI6ICIyMDI2LTEyLTMwIDE4OjU1OjMwIiwKICAgICJyZWdpc3RlclN0YXJ0VGltZSI6ICIyMDI2LTEyLTMwIDE4OjU1OjMwIiwKICAgICJyZWdpc3RlckVuZFRpbWUiOiAiMjAyNi0xMi0zMSAxNzo1ODozNSIsCiAgICAiYWN0aXZpdHlEZWdyZWUiOiAiMSIsCiAgICAicHJvY2Vzc05hbWUiOiAi5oCd5oOz5oiQ6ZW/57G7IiwKICAgICJzdHVkZW50SWQiOiAiMjA5OTAwMDAwMDAxIiwKICAgICJzdHVkZW50TmFtZSI6ICLmtYvor5XlrabnlJ/nlLIiLAogICAgInN0dWRlbnRQaG9uZSI6ICIxOTkwMDAwMDAwMSIKICB9LAogIHsKICAgICJhY3Rpdml0eUlkIjogIjIxMzgyMTIzODE3NjAyNjIxNDYiLAogICAgImFjdGl2aXR5TmFtZSI6ICIxMi4yOeWfjuW4guW7uuiuvuWtpumZouesrOWNgeWxiue6ouiJsuW7uuetkeaooeWei+Wuo+iusua0u+WKqCIsCiAgICAibWFpbnRhaW5lck5hbWUiOiAi5Z+O5biC5bu66K6+5a2m6ZmiIiwKICAgICJhY3Rpdml0eUNsYXNzaWZ5TmFtZSI6ICLmgJ3mg7PmiJDplb/nsbsiLAogICAgImFjdGl2aXR5U3RhcnRUaW1lIjogIjIwMjYtMTItMzEgMjM6MzQ6NDkiLAogICAgImFjdGl2aXR5RW5kVGltZSI6ICIyMDI3LTAxLTAxIDIzOjM0OjQ5IiwKICAgICJhY3Rpdml0eUxvY2F0aW9uIjogIuWtpueUn+WFrOWvkzEz5qCL5LiA56uZ5byP5pyN5Yqh5aSn5Y6FIiwKICAgICJhY3Rpdml0eU1zZyI6ICLnuqLoibLlu7rnrZHmqKHlnovlrqPorrIiLAogICAgImNyZWF0ZVRpbWUiOiAiMjAyNi0xMi0yOSAyMzozNDo0OSIsCiAgICAicmVnaXN0ZXJTdGFydFRpbWUiOiAiMjAyNi0xMi0yOSAyMzozNDo0OSIsCiAgICAicmVnaXN0ZXJFbmRUaW1lIjogIjIwMjYtMTItMzEgMjM6MzQ6NDkiLAogICAgImFjdGl2aXR5RGVncmVlIjogIjEiLAogICAgInN0dWRlbnRJZCI6ICIyMDk5MDAwMDAwMDIiLAogICAgInN0dWRlbnROYW1lIjogIua1i+ivleWtpueUn+S5mSIsCiAgICAic3R1ZGVudFBob25lIjogIjE5OTAwMDAwMDAyIgogIH0KXQo=
+[
+  {
+    "activityId": "2138213480747618305",
+    "activityName": "2026年文学院12月寝室安全文明宣传活动",
+    "maintainerName": "文学院",
+    "activityClassifyName": "志愿公益类",
+    "activityStartTime": "2026-12-31 17:58:41",
+    "activityEndTime": "2026-12-31 23:59:38",
+    "activityLocation": "文学院全体学生寝室",
+    "activityMsg": "文学院2026年12月查寝",
+    "createTime": "2026-12-30 18:55:30",
+    "registerStartTime": "2026-12-30 18:55:30",
+    "registerEndTime": "2026-12-31 17:58:35",
+    "activityDegree": "1",
+    "processName": "思想成长类",
+    "studentId": "209900000001",
+    "studentName": "测试学生甲",
+    "studentPhone": "19900000001"
+  },
+  {
+    "activityId": "2138212381760262146",
+    "activityName": "12.29城市建设学院第十届红色建筑模型宣讲活动",
+    "maintainerName": "城市建设学院",
+    "activityClassifyName": "思想成长类",
+    "activityStartTime": "2026-12-31 23:34:49",
+    "activityEndTime": "2027-01-01 23:34:49",
+    "activityLocation": "学生公寓13栋一站式服务大厅",
+    "activityMsg": "红色建筑模型宣讲",
+    "createTime": "2026-12-29 23:34:49",
+    "registerStartTime": "2026-12-29 23:34:49",
+    "registerEndTime": "2026-12-31 23:34:49",
+    "activityDegree": "1",
+    "studentId": "209900000002",
+    "studentName": "测试学生乙",
+    "studentPhone": "19900000002"
+  }
+]
