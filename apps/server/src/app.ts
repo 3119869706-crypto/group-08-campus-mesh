@@ -10,6 +10,7 @@ import { scheduleRoutes } from './routes/schedule'
 import { createAiRoutes } from './ai/ai.routes'
 import { loadAiConfig } from './config/env'
 import { signalingRoutes } from './signaling/ws'
+import { groupRoutes } from './groups/ws'
 import { createWebrtcConfigRoutes, readTurnConfigFromEnv, type TurnConfig } from './routes/webrtc-config'
 
 export function buildApp(options: { turn?: TurnConfig } = {}) {
@@ -25,5 +26,6 @@ export function buildApp(options: { turn?: TurnConfig } = {}) {
   app.register(createAiRoutes(loadAiConfig()), { prefix: '/api/v1' })
   app.register(createWebrtcConfigRoutes(options.turn ?? readTurnConfigFromEnv()), { prefix: '/api/v1' })
   app.register(signalingRoutes)
+  app.register(groupRoutes)
   return app
 }
