@@ -154,3 +154,11 @@ WebSocket 错误码：
 | `INVALID_MESSAGE` | 消息格式错误 |
 
 > 信令服务只转发 SDP/ICE，不解析、不存储消息内容；私聊消息经 WebRTC DataChannel 直连传输，服务端不落库。
+
+
+## 群聊/频道与个人资料增量
+
+- `WS /ws/group`：群聊/频道服务端内存中继；`group:create` / `group:join` / `group:message` / `group:recall` 等消息。不落库、非端到端加密。
+- `PUT /api/v1/profile`：使用本机 ECDSA P-256 私钥签名的资料注册/更新；`POST` 同义。
+- `GET /api/v1/profile/:anonId`：仅公开模式资料可读。
+- 公开模式发帖/评论需要请求头 `x-anon-token`；匿名模式保持兼容。
