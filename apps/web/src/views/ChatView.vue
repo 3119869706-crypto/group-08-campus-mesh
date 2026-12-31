@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { useChatRoom } from '../composables/useChatRoom'
+import { useNow } from '../composables/useNow'
+import { canRecall, RECALLED_TEXT } from '../lib/chat/message-envelope'
 
 /**
  * Issue #11 + #12：P2P 私聊。
@@ -28,6 +30,7 @@ const {
   joinRoom,
   sendMessage,
   retryMessage,
+  recallMessage,
   openConversation,
   backToForm,
   leaveRoom
@@ -36,6 +39,8 @@ const {
 const joinRoomId = ref('')
 const joinPasscode = ref('')
 const listEl = ref<HTMLElement | null>(null)
+/** 让“撤回”按钮在超过 2 分钟窗口后自动消失 */
+const now = useNow(1000)
 
 const badge = computed(() => {
   switch (connKind.value) {
@@ -176,8 +181,13 @@ onMounted(() => {
         </header>
         <div ref="listEl" class="msg-list">
           <div v-for="m in messages" :key="m.id" class="bubble-row" :class="m.self ? 'is-self' : 'is-peer'">
-            <div class="bubble" :class="m.self ? 'self-bubble' : 'peer-bubble'">
-              <p class="bubble-text">{{ m.text }}</p>
+            <div
+              class="bubble"
+              :class="m.recalled ? 'recalled-bubble' : m.self ? 'self-bubble' : 'peer-bubble'"
+            >
+              <p class="bubble-text" :class="{ 'recalled-text': m.recalled }">
+                {{ m.recalled ? RECALLED_TEXT : m.text }}
+              </p>
             </div>
           </div>
           <p v-if="messages.length === 0" class="muted empty-hint">该会话暂无本地消息。</p>
@@ -203,11 +213,21 @@ onMounted(() => {
 
         <div ref="listEl" class="msg-list">
           <div v-for="m in messages" :key="m.id" class="bubble-row" :class="m.self ? 'is-self' : 'is-peer'">
-            <div class="bubble" :class="m.self ? 'self-bubble' : 'peer-bubble'">
-              <p class="bubble-text">{{ m.text }}</p>
-              <button v-if="m.status === 'failed'" class="retry-btn" @click="retryMessage(m)">发送失败，点击重试</button>
-              <span v-else-if="m.self && m.status === 'sending'" class="bubble-status">发送中…</span>
-              <span v-else-if="m.self && m.status === 'sent'" class="bubble-status sent">已送达</span>
+            <div
+              class="bubble"
+              :class="m.recalled ? 'recalled-bubble' : m.self ? 'self-bubble' : 'peer-bubble'"
+            >
+              <p class="bubble-text" :class="{ 'recalled-text': m.recalled }">
+                {{ m.recalled ? RECALLED_TEXT : m.text }}
+              </p>
+              <template v-if="!m.recalled">
+                <button v-if="m.status === 'failed'" class="retry-btn" @click="retryMessage(m)">
+                  发送失败，点击重试
+                </button>
+                <span v-else-if="m.self && m.status === 'sending'" class="bubble-status">发送中…</span>
+                <span v-else-if="m.self && m.status === 'sent'" class="bubble-status sent">已送达</span>
+                <button v-if="canRecall(m, now)" class="recall-btn" @click="recallMessage(m)">撤回</button>
+              </template>
             </div>
           </div>
           <p v-if="messages.length === 0" class="muted empty-hint">暂无消息，连接建立后即可互发文本。</p>
@@ -510,6 +530,27 @@ onMounted(() => {
   line-height: 1.7;
   white-space: pre-wrap;
   word-break: break-word;
+}
+.recalled-bubble {
+  background: #eef1f5;
+}
+.recalled-text {
+  color: #8a94a6;
+  font-style: italic;
+}
+.recall-btn {
+  display: inline-block;
+  margin-top: 4px;
+  border: 0;
+  background: transparent;
+  color: #6b7a90;
+  font-size: 12px;
+  cursor: pointer;
+  padding: 0;
+  font-family: inherit;
+}
+.recall-btn:hover {
+  color: #c0392b;
 }
 .bubble-status {
   display: block;

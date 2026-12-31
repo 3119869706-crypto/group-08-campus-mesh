@@ -37,6 +37,15 @@ describe('chat storage utils', () => {
     expect(pendingMessages(list).map(m => m.id)).toEqual(['2', '3'])
   })
 
+  it('pendingMessages skips recalled messages so they never resend', () => {
+    const list = [
+      msg({ id: '1', status: 'failed' }),
+      msg({ id: '2', status: 'sending', recalled: true }),
+      msg({ id: '3', status: 'failed', recalled: true })
+    ]
+    expect(pendingMessages(list).map(m => m.id)).toEqual(['1'])
+  })
+
   it('formatConvTime shows HH:MM today, MM-DD this year, YYYY-MM-DD earlier', () => {
     const now = new Date(2026, 11, 3, 15, 30).getTime()
     const today = new Date(2026, 11, 3, 9, 5).getTime()
