@@ -2,9 +2,9 @@
 
 本文件记录 CampusMesh 的版本变更，格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循语义化版本。
 
-> 版本口径：以 `package.json` 的 `version` 为唯一准绳，仓库 tag 与之对应。当前已发布版本为 **`1.1.0`**（tag `v1.1.0`，2026-12-31）。
+> 版本口径：以 `package.json` 的 `version` 为唯一准绳，仓库 tag 与之对应。当前已发布版本为 **`1.2.0`**（tag `v1.2.0`，2026-12-31）。
 
-## [Unreleased]
+## [1.2.0] - 2026-12-31
 
 ### Added
 

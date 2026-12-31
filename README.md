@@ -14,7 +14,7 @@ CampusMesh 是一个面向校园场景的轻量 Web 应用：把一对一私密�
 | E2E | **8 个通过**（Playwright：校园墙、二课、日程、人设/技能、双浏览器私聊、身份） |
 | 质量门禁 | lint / typecheck / build / CI `build-test` / Docker build 全部通过 |
 | Issue | 19 个，全部关闭 |
-| 发布 | `v1.1.0`（tag `v1.1.0`，2026-12-31） |
+| 发布 | `v1.2.0`（tag `v1.2.0`，2026-12-31） |
 
 > AI 人设库：内置 10 个人设，支持 CRUD、默认/当前切换、JSON 导入导出；AI 技能库支持自定义技能 CRUD。
 > 性能基线：20 并发下 health 约 6,000 RPS（P95 6.1ms）、校园墙列表约 6,780 RPS（P95 4.9ms），详见 [docs/nfr-measurement.md](docs/nfr-measurement.md)。
@@ -181,7 +181,7 @@ campusmesh/
 - [x] 二课 RSS + 总结（#36）
 - [x] 完整人设/技能 CRUD、JSON 导入导出（#15）
 - [x] NFR 负载基线、Docker 构建 CI、双浏览器 E2E
-- [x] `v1.1.0` 发布（tag `v1.1.0`，2026-12-31）
+- [x] `v1.2.0` 发布（tag `v1.2.0`，2026-12-31）
 
 ## 文档
 
