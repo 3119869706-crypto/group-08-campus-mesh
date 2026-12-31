@@ -12,9 +12,9 @@ export function sortMessagesByTs(messages: ChatMessage[]): ChatMessage[] {
   return [...messages].sort((a, b) => a.ts - b.ts)
 }
 
-/** 筛选需要在重连后补发的消息：发送失败或仍处于 sending（连接中断时未确认） */
+/** 筛选需要在重连后补发的消息：发送失败或仍处于 sending（连接中断时未确认），已撤回的不再补发 */
 export function pendingMessages(messages: ChatMessage[]): ChatMessage[] {
-  return messages.filter(m => m.status === 'failed' || m.status === 'sending')
+  return messages.filter(m => !m.recalled && (m.status === 'failed' || m.status === 'sending'))
 }
 
 /** 会话列表时间标签：今天显示 HH:MM，今年显示 MM-DD，更早显示 YYYY-MM-DD */

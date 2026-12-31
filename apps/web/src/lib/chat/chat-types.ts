@@ -15,6 +15,8 @@ export interface ChatMessage {
   text: string
   ts: number
   status: MessageStatus
+  /** 已撤回：UI 仅显示占位文案；旧记录缺省视为未撤回 */
+  recalled?: boolean
 }
 
 /** 本地会话（一个房间对应一条记录，刷新后仍可在会话列表看到历史） */
