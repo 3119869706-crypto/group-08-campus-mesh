@@ -1,4 +1,4 @@
-import type { FastifyPluginAsync, FastifyReply } from 'fastify'
+import type { FastifyPluginAsync, FastifyReply, FastifyRequest } from 'fastify'
 import { POST_TAGS, type PostSort } from '@campusmesh/shared'
 import {
   addComment,
@@ -6,11 +6,13 @@ import {
   createReport,
   detectSensitive,
   getPost,
+  getProfile,
   getUser,
   listCommentsPaged,
   listPosts,
   MAX_POST_PAGE_SIZE,
-  toggleLike
+  toggleLike,
+  verifyAnonymousToken
 } from '../store'
 
 const MAX_POST_LEN = 2000
@@ -22,6 +24,42 @@ const MAX_QUERY_IDS = 100
 
 function notAuthenticated(reply: FastifyReply) {
   return reply.code(401).send({ code: 'NOT_AUTHENTICATED', message: '请先创建匿名身份' })
+}
+
+/**
+ * 公开资料模式写操作的令牌校验（抗顶替）。
+ *
+ * 规则：
+ * - 用户资料为 public 模式时，发帖/评论必须携带与 anonId 匹配的
+ *   `x-anon-token`（createAnonymousIdentity 返回、由本机 localStorage 保存）。
+ *   缺失令牌返回 401 TOKEN_REQUIRED，错误令牌返回 401 INVALID_TOKEN。
+ * - 未创建资料或资料为 anonymous 模式时保持原有行为，不要求令牌。
+ * - 资料注册/更新本身改用 ECDSA 签名鉴权，见 routes/profile.ts。
+ */
+function requirePublicWriteToken(
+  request: FastifyRequest,
+  reply: FastifyReply,
+  anonId: string
+): boolean {
+  const profile = getProfile(anonId)
+  if (profile?.mode !== 'public') return true
+  const header = request.headers['x-anon-token']
+  const token = Array.isArray(header) ? header[0] : header
+  if (!token) {
+    reply.code(401).send({
+      code: 'TOKEN_REQUIRED',
+      message: '公开资料模式需要本机身份令牌，请到「我的」重新进入或重置本机身份'
+    })
+    return false
+  }
+  if (!verifyAnonymousToken(anonId, token)) {
+    reply.code(401).send({
+      code: 'INVALID_TOKEN',
+      message: '身份令牌无效，请到「我的」重置本机匿名身份'
+    })
+    return false
+  }
+  return true
 }
 
 /** 重复的查询参数会被解析成数组；统一取第一个值，避免类型异常变成 500 */
@@ -65,6 +103,7 @@ export const wallRoutes: FastifyPluginAsync = async (app) => {
   }>('/wall/posts', async (request, reply) => {
     const { tag, content, image, anonId } = request.body ?? {}
     if (!anonId || !getUser(anonId)) return notAuthenticated(reply)
+    if (!requirePublicWriteToken(request, reply, anonId)) return
 
     const text = (content ?? '').trim()
     if (!text) {
@@ -175,6 +214,7 @@ export const wallRoutes: FastifyPluginAsync = async (app) => {
   }>('/wall/posts/:id/comments', async (request, reply) => {
     const { anonId, content, parentId } = request.body ?? {}
     if (!anonId || !getUser(anonId)) return notAuthenticated(reply)
+    if (!requirePublicWriteToken(request, reply, anonId)) return
 
     const text = (content ?? '').trim()
     if (!text) {

@@ -1,4 +1,4 @@
-import { randomBytes } from 'node:crypto'
+import { randomBytes, timingSafeEqual } from 'node:crypto'
 import type {
   AnonymousIdentity,
   AuditEntry,
@@ -6,6 +6,7 @@ import type {
   LikeResult,
   PagedResult,
   PostSort,
+  PublicProfile,
   Report,
   ReportTarget,
   SensitiveHit,
@@ -19,6 +20,8 @@ import type {
 interface AnonymousUser {
   anonId: string
   nickname: string
+  /** 身份令牌：仅在创建时返回给客户端，之后通过 x-anon-token 校验公开资料写操作。 */
+  token: string
   createdAt: string
 }
 
@@ -27,17 +30,90 @@ const users = new Map<string, AnonymousUser>()
 export function createAnonymousIdentity(nickname?: string): AnonymousIdentity {
   const anonId = `u_${randomBytes(3).toString('hex')}`
   const name = nickname?.trim() || `匿名同学#${randomBytes(2).toString('hex').toUpperCase()}`
-  users.set(anonId, { anonId, nickname: name, createdAt: new Date().toISOString() })
+  const token = randomBytes(24).toString('base64url')
+  users.set(anonId, { anonId, nickname: name, token, createdAt: new Date().toISOString() })
   return {
     anonId,
     nickname: name,
-    token: randomBytes(24).toString('base64url'),
+    token,
     expiresIn: 86400
   }
 }
 
 export function getUser(anonId: string): AnonymousUser | undefined {
   return users.get(anonId)
+}
+
+/**
+ * 校验 createAnonymousIdentity 返回的身份令牌（定长比较，避免时序侧信道）。
+ * 规则：资料公开模式下的发帖/评论必须携带匹配的 x-anon-token；
+ * 匿名模式与旧的无资料用户不需要令牌，保持原有行为。
+ */
+export function verifyAnonymousToken(anonId: string, token: string | null | undefined): boolean {
+  if (!token) return false
+  const user = users.get(anonId)
+  if (!user) return false
+  const expected = Buffer.from(user.token, 'utf8')
+  const actual = Buffer.from(token, 'utf8')
+  return expected.length === actual.length && timingSafeEqual(expected, actual)
+}
+
+// ============ 个人资料与身份特征码 ============
+
+/** 内存中的资料记录：公开视图 + 客户端签名（供审计/复验）。 */
+export interface StoredProfile extends PublicProfile {
+  signature: string
+}
+
+const profiles = new Map<string, StoredProfile>()
+/** 身份码 -> anonId，用于检测“同一身份码被其他匿名身份占用”。 */
+const profileCodeOwners = new Map<string, string>()
+
+export function getProfile(anonId: string): StoredProfile | undefined {
+  return profiles.get(anonId)
+}
+
+export function getProfileByCode(code: string): StoredProfile | undefined {
+  const owner = profileCodeOwners.get(code)
+  return owner ? profiles.get(owner) : undefined
+}
+
+export function saveProfile(profile: StoredProfile): void {
+  profiles.set(profile.anonId, profile)
+  profileCodeOwners.set(profile.code, profile.anonId)
+}
+
+/** 对外公开视图，不包含签名。 */
+export function toPublicProfile(profile: StoredProfile): PublicProfile {
+  return {
+    anonId: profile.anonId,
+    code: profile.code,
+    displayName: profile.displayName,
+    school: profile.school,
+    major: profile.major,
+    grade: profile.grade,
+    bio: profile.bio,
+    mode: profile.mode,
+    publicKey: profile.publicKey,
+    updatedAt: profile.updatedAt
+  }
+}
+
+/** 公开接口可读取的资料：匿名模式不通过公开接口暴露资料内容。 */
+export function getPublicProfile(anonId: string): PublicProfile | undefined {
+  const profile = profiles.get(anonId)
+  if (!profile || profile.mode !== 'public') return undefined
+  return toPublicProfile(profile)
+}
+
+/** 校园墙署名：公开资料模式用资料昵称 + 身份码；否则沿用匿名昵称、不带身份码。 */
+function wallAuthorOf(anonId: string): { authorName: string; authorCode?: string } {
+  const profile = profiles.get(anonId)
+  if (profile?.mode === 'public') {
+    return { authorName: profile.displayName, authorCode: profile.code }
+  }
+  const user = users.get(anonId)
+  return { authorName: user?.nickname ?? '匿名同学' }
 }
 
 // ============ 内存数据集合 ============
@@ -98,14 +174,15 @@ export function recomputeHotness(now: number = Date.now()): void {
 // ============ 帖子 #7 ============
 
 export function createPost(input: CreatePostInput, now: number = Date.now()): WallPost {
-  const author = users.get(input.anonId)
+  const author = wallAuthorOf(input.anonId)
   const post: WallPost = {
     id: nextId(),
     tag: input.tag,
     content: input.content,
     image: input.image,
     authorAnonId: input.anonId,
-    authorName: author?.nickname ?? '匿名同学',
+    authorName: author.authorName,
+    ...(author.authorCode ? { authorCode: author.authorCode } : {}),
     createdAt: new Date(now).toISOString(),
     likeCount: 0,
     commentCount: 0,
@@ -226,13 +303,14 @@ export function addComment(input: AddCommentInput, now: number = Date.now()): Wa
   if (input.parentId !== null && !comments.has(input.parentId)) {
     throw new Error('PARENT_NOT_FOUND')
   }
-  const author = users.get(input.anonId)
+  const author = wallAuthorOf(input.anonId)
   const comment: WallComment = {
     id: nextId(),
     postId: input.postId,
     parentId: input.parentId,
     authorAnonId: input.anonId,
-    authorName: author?.nickname ?? '匿名同学',
+    authorName: author.authorName,
+    ...(author.authorCode ? { authorCode: author.authorCode } : {}),
     content: input.content,
     createdAt: new Date(now).toISOString(),
     hidden: false
@@ -371,6 +449,8 @@ export function listAudit(): AuditEntry[] {
 
 export function resetStore(): void {
   users.clear()
+  profiles.clear()
+  profileCodeOwners.clear()
   posts.clear()
   comments.clear()
   likes.clear()

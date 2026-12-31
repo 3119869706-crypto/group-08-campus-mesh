@@ -17,6 +17,13 @@ const emit = defineEmits<{
   <div class="comment-item" :class="{ reply: comment.parentId !== null }">
     <div class="comment-head">
       <strong>{{ comment.authorName }}</strong>
+      <span
+        v-if="comment.authorCode"
+        class="identity-badge"
+        :title="`身份特征码 ${comment.authorCode}（公开资料模式）`"
+      >
+        身份码 {{ comment.authorCode }}
+      </span>
       <span v-if="comment.parentId !== null" class="muted"> 回复 {{ replyName }}</span>
       <span class="muted"> · {{ timeText }}</span>
       <button
@@ -45,9 +52,21 @@ const emit = defineEmits<{
 }
 .comment-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 4px;
   font-size: 13px;
+}
+.identity-badge {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--light);
+  color: var(--navy);
+  font-family: 'Consolas', 'SFMono-Regular', Menlo, monospace;
+  font-size: 11px;
+  line-height: 1.5;
+  white-space: nowrap;
 }
 .icon-btn {
   margin-left: auto;
