@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted } from 'vue'
+import { computed, onMounted } from 'vue'
 import Skeleton from '../components/Skeleton.vue'
 import ErrorState from '../components/ErrorState.vue'
 import EmptyState from '../components/EmptyState.vue'
@@ -29,7 +29,10 @@ const {
   loadingMore,
   filterTag,
   sort,
+  searchQuery,
+  filterMode,
   isLiked,
+  isBookmarked,
   formTag,
   formContent,
   formImage,
@@ -43,7 +46,8 @@ const {
   onPickImage,
   removeImage,
   submitPost,
-  toggleLike
+  toggleLike,
+  toggleBookmark
 } = useWallPosts({ anonId, ensureIdentity, clearIdentity, showNotice })
 
 // 评论
@@ -86,6 +90,50 @@ function timeAgo(iso: string): string {
   return `${Math.floor(hour / 24)} 天前`
 }
 
+// 空态文案随搜索/收藏/我的帖子等筛选状态变化
+const emptyState = computed(() => {
+  const keyword = searchQuery.value.trim()
+  if (keyword) {
+    if (filterMode.value === 'favorites') {
+      return {
+        title: '收藏中没有匹配的帖子',
+        hint: `没有收藏匹配“${keyword}”的帖子，换个关键词试试`,
+        icon: '🔍'
+      }
+    }
+    if (filterMode.value === 'mine') {
+      return {
+        title: '我的帖子中没有匹配的帖子',
+        hint: `你没有发布匹配“${keyword}”的帖子，换个关键词试试`,
+        icon: '🔍'
+      }
+    }
+    return {
+      title: '没有找到相关帖子',
+      hint: `没有匹配“${keyword}”的帖子，换个关键词或分类试试`,
+      icon: '🔍'
+    }
+  }
+  if (filterMode.value === 'favorites') {
+    return {
+      title: '还没有收藏的帖子',
+      hint: '在帖子卡片上点击 ☆ 收藏，之后可在这里集中查看',
+      icon: '⭐'
+    }
+  }
+  if (filterMode.value === 'mine') {
+    return { title: '你还没有发布过帖子', hint: '用上方表单发布第一条动态吧', icon: '📝' }
+  }
+  if (filterTag.value) {
+    return {
+      title: '这个分类下还没有帖子',
+      hint: '换个分类看看，或来做第一个发声的人',
+      icon: '📢'
+    }
+  }
+  return { title: '还没有帖子', hint: '来做第一个发声的人吧，用上方表单发布', icon: '📢' }
+})
+
 onMounted(init)
 </script>
 
@@ -115,15 +163,21 @@ onMounted(init)
         @remove-image="removeImage"
       />
 
-      <!-- 筛选与排序工具栏 -->
-      <WallToolbar v-model:filter-tag="filterTag" v-model:sort="sort" @change="changeFilter" />
+      <!-- 筛选、搜索与排序工具栏 -->
+      <WallToolbar
+        v-model:filter-tag="filterTag"
+        v-model:sort="sort"
+        v-model:search-query="searchQuery"
+        v-model:filter-mode="filterMode"
+        @change="changeFilter"
+      />
 
       <!-- 空态 -->
       <EmptyState
         v-if="!posts.length"
-        title="还没有帖子"
-        hint="来做第一个发声的人吧，用上方表单发布"
-        icon="📢"
+        :title="emptyState.title"
+        :hint="emptyState.hint"
+        :icon="emptyState.icon"
       />
 
       <!-- 信息流 -->
@@ -133,6 +187,7 @@ onMounted(init)
         v-model:draft="commentDrafts[post.id]"
         :post="post"
         :liked="isLiked(post.id)"
+        :bookmarked="isBookmarked(post.id)"
         :open="openPostId === post.id"
         :comments="commentsMap[post.id] ?? []"
         :comment-loading="commentLoading"
@@ -142,6 +197,7 @@ onMounted(init)
         :time-ago="timeAgo"
         :author-of="authorOf"
         @toggle-like="toggleLike"
+        @toggle-bookmark="toggleBookmark"
         @toggle-comments="toggleComments"
         @load-more-comments="loadMoreComments"
         @report-post="(id: number) => openReport('post', id)"

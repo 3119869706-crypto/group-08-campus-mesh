@@ -5,6 +5,93 @@ export interface AnonymousIdentity {
   expiresIn: number
 }
 
+// ============ 个人资料与身份特征码 ============
+
+export type ProfileMode = 'public' | 'anonymous'
+
+/** 资料字段长度上限（按 JS 字符串长度计）。displayName 必填，其余可选。 */
+export const PROFILE_FIELD_LIMITS = {
+  displayName: 24,
+  school: 40,
+  major: 40,
+  grade: 20,
+  bio: 200
+} as const
+
+/** 签名/校验前拼接的域分隔前缀，避免签名被其他用途复用。 */
+export const PROFILE_SIGNING_CONTEXT = 'CampusMeshProfile:v1\n'
+
+/** 身份特征码格式：CM-XXXX-XXXX-XXXX，12 位大写十六进制。 */
+export const IDENTITY_CODE_PATTERN = /^CM-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}$/
+
+/** 公钥 JWK：只接受 P-256 的公开分量，绝不包含私钥 d。 */
+export interface ProfilePublicJwk {
+  kty: 'EC'
+  crv: 'P-256'
+  x: string
+  y: string
+}
+
+/**
+ * 规范化后的完整资料载荷（可选字段统一为空字符串）。
+ * 客户端签名与服务端验签都使用该结构与固定字段顺序。
+ */
+export interface ProfilePayload {
+  code: string
+  displayName: string
+  school: string
+  major: string
+  grade: string
+  bio: string
+  mode: ProfileMode
+}
+
+/** 服务端保存并向客户端返回的公开资料视图。 */
+export interface PublicProfile extends ProfilePayload {
+  anonId: string
+  publicKey: ProfilePublicJwk
+  updatedAt: string
+}
+
+/** PUT /api/v1/profile 的请求体。 */
+export interface ProfileRegistration {
+  anonId: string
+  publicKey: ProfilePublicJwk
+  profile: ProfilePayload
+  signature: string
+}
+
+/** 固定字段顺序的规范化 JSON（无空白），用于签名载荷。 */
+export function canonicalProfileJson(profile: ProfilePayload): string {
+  return JSON.stringify({
+    code: profile.code,
+    displayName: profile.displayName,
+    school: profile.school,
+    major: profile.major,
+    grade: profile.grade,
+    bio: profile.bio,
+    mode: profile.mode
+  })
+}
+
+/** 实际参与 ECDSA 签名的 UTF-8 文本：CampusMeshProfile:v1\n + 规范化 JSON。 */
+export function profileSigningPayload(profile: ProfilePayload): string {
+  return `${PROFILE_SIGNING_CONTEXT}${canonicalProfileJson(profile)}`
+}
+
+/**
+ * 由 SHA-256 摘要（十六进制，至少 12 位）生成身份特征码。
+ * 取摘要前 12 个十六进制字符（48 bit），格式 CM-XXXX-XXXX-XXXX。
+ */
+export function formatIdentityCode(digestHex: string): string {
+  const hex = digestHex.trim().toLowerCase()
+  if (!/^[0-9a-f]{12,}$/.test(hex)) {
+    throw new Error('INVALID_DIGEST_HEX')
+  }
+  const part = hex.slice(0, 12).toUpperCase()
+  return `CM-${part.slice(0, 4)}-${part.slice(4, 8)}-${part.slice(8, 12)}`
+}
+
 export interface HealthStatus {
   status: 'ok'
   time: string
@@ -29,6 +116,8 @@ export interface WallPost {
   image?: string
   authorAnonId: string
   authorName: string
+  /** 公开资料模式下发布者的身份特征码；匿名模式或历史数据不带此字段 */
+  authorCode?: string
   createdAt: string
   likeCount: number
   commentCount: number
@@ -51,6 +140,8 @@ export interface WallComment {
   parentId: number | null
   authorAnonId: string
   authorName: string
+  /** 公开资料模式下评论者的身份特征码；匿名模式或历史数据不带此字段 */
+  authorCode?: string
   content: string
   createdAt: string
   hidden: boolean
@@ -331,3 +422,87 @@ export interface ScheduleWeeklyPlanResponse {
   source: 'rules' | 'ai'
   generatedAt: string
 }
+
+// ===== 群聊 / 频道（服务端内存转发，不落库、非端到端加密） =====
+
+export type GroupKind = 'group' | 'channel'
+export type GroupRole = 'owner' | 'member'
+
+/** 每个群聊/频道在服务端内存中保留的最近消息条数 */
+export const GROUP_HISTORY_LIMIT = 100
+export const GROUP_MESSAGE_MAX_LENGTH = 2000
+export const GROUP_MAX_MEMBERS = 100
+/** 群聊/频道在服务端内存中的存活时间（24 小时） */
+export const GROUP_TTL_MS = 24 * 60 * 60 * 1000
+export const GROUP_NAME_MAX_LENGTH = 40
+export const GROUP_NICKNAME_MAX_LENGTH = 30
+export const GROUP_RECALLED_CONTENT = '消息已撤回'
+
+export interface GroupInfo {
+  /** 6 位数字群号/频道号 */
+  id: string
+  name: string
+  kind: GroupKind
+  /** 创建者的稳定成员 ID；频道中只有该 ID 可以发言 */
+  ownerId: string
+  /** 4 位数字口令，加入时必填 */
+  passcode: string
+  memberCount: number
+}
+
+export interface GroupMember {
+  id: string
+  name: string
+  role: GroupRole
+  /** 当前是否有在线 WebSocket 连接；服务端转发时补充 */
+  online?: boolean
+}
+
+export interface GroupMessage {
+  id: string
+  groupId: string
+  senderId: string
+  senderName: string
+  content: string
+  createdAt: number
+  recalled: boolean
+}
+
+export type GroupErrorCode =
+  | 'INVALID_MESSAGE'
+  | 'INVALID_NAME'
+  | 'INVALID_KIND'
+  | 'INVALID_OWNER'
+  | 'INVALID_MEMBER'
+  | 'INVALID_NICKNAME'
+  | 'GROUP_NOT_FOUND'
+  | 'INVALID_PASSCODE'
+  | 'GROUP_EXPIRED'
+  | 'GROUP_FULL'
+  | 'NOT_IN_GROUP'
+  | 'FORBIDDEN'
+  | 'MESSAGE_TOO_LONG'
+  | 'MESSAGE_NOT_FOUND'
+  | 'INTERNAL_ERROR'
+
+export type GroupClientMessage =
+  | { type: 'group:create'; name: string; kind: GroupKind; ownerId: string; nickname: string }
+  | { type: 'group:join'; groupId: string; passcode: string; memberId: string; nickname: string }
+  | { type: 'group:leave'; groupId: string }
+  | { type: 'group:message'; groupId: string; content: string }
+  | { type: 'group:recall'; groupId: string; messageId: string }
+
+export type GroupServerMessage =
+  | { type: 'hello'; peerId: string }
+  | { type: 'group:created'; group: GroupInfo; messages: GroupMessage[] }
+  | {
+      type: 'group:joined'
+      group: GroupInfo
+      members: GroupMember[]
+      messages: GroupMessage[]
+      role: GroupRole
+    }
+  | { type: 'group:members'; groupId: string; members: GroupMember[] }
+  | { type: 'group:message'; groupId: string; message: GroupMessage }
+  | { type: 'group:recall'; groupId: string; messageId: string }
+  | { type: 'error'; code: GroupErrorCode; message: string }

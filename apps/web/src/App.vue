@@ -51,16 +51,18 @@ onUnmounted(() => {
       <nav class="nav">
         <RouterLink to="/wall">校园墙</RouterLink>
         <RouterLink to="/chat">私聊</RouterLink>
+        <RouterLink to="/groups">群聊</RouterLink>
         <RouterLink to="/ai">AI 配置</RouterLink>
         <RouterLink to="/activities">二课</RouterLink>
         <RouterLink to="/schedule">日程</RouterLink>
+        <RouterLink to="/profile">我的</RouterLink>
       </nav>
       <span class="avatar" title="当前为匿名身份">匿</span>
     </header>
 
     <div v-if="reminderToast" class="reminder-toast" role="status">{{ reminderToast }}</div>
 
-    <main class="main" :class="{ wide: ['/activities', '/chat', '/schedule'].includes(route.path) }">
+    <main class="main" :class="{ wide: ['/activities', '/chat', '/groups', '/schedule', '/profile'].includes(route.path) }">
       <RouterView />
     </main>
 

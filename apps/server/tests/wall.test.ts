@@ -164,6 +164,210 @@ describe('GET /api/v1/wall/posts', () => {
   })
 })
 
+describe('GET /api/v1/wall/posts filters', () => {
+  it('searches content, authorName and tag (trimmed, case-insensitive)', async () => {
+    const u1 = await makeIdentity('小明')
+    const u2 = await makeIdentity('小助手')
+    const byContent = await makePost(u1, 'Hello 图书馆', '树洞')
+    const byTag = await makePost(u1, '占座现象严重', '求助')
+    const byAuthor = await makePost(u2, '无关内容', '其他')
+
+    const qContent = await app.inject({
+      method: 'GET',
+      url: `/api/v1/wall/posts?q=${encodeURIComponent('  图书馆  ')}`
+    })
+    expect(qContent.json().items.map((p: { id: number }) => p.id)).toEqual([byContent.id])
+
+    const qLower = await app.inject({ method: 'GET', url: '/api/v1/wall/posts?q=hello' })
+    expect(qLower.json().items.map((p: { id: number }) => p.id)).toEqual([byContent.id])
+
+    const qTag = await app.inject({
+      method: 'GET',
+      url: `/api/v1/wall/posts?q=${encodeURIComponent('求助')}`
+    })
+    expect(qTag.json().items.map((p: { id: number }) => p.id)).toEqual([byTag.id])
+
+    const qAuthor = await app.inject({
+      method: 'GET',
+      url: `/api/v1/wall/posts?q=${encodeURIComponent('小助手')}`
+    })
+    expect(qAuthor.json().items.map((p: { id: number }) => p.id)).toEqual([byAuthor.id])
+  })
+
+  it('combines q, tag, authorAnonId and ids with sort and pagination', async () => {
+    const u1 = await makeIdentity('小明')
+    const u2 = await makeIdentity('小红')
+    const keepA = await makePost(u1, '图书馆 安静学习', '树洞')
+    await makePost(u1, '图书馆 占座', '求助')
+    await makePost(u2, '图书馆 无关作者', '树洞')
+    await makePost(u1, '图书馆 不在 ids 内', '树洞')
+
+    const res = await app.inject({
+      method: 'GET',
+      url:
+        `/api/v1/wall/posts?q=${encodeURIComponent('图书馆')}` +
+        `&tag=${encodeURIComponent('树洞')}` +
+        `&authorAnonId=${u1}` +
+        `&ids=${keepA.id},999999` +
+        '&sort=hot&page=1&pageSize=10'
+    })
+    const body = res.json()
+    expect(res.statusCode).toBe(200)
+    expect(body.items.map((p: { id: number }) => p.id)).toEqual([keepA.id])
+    expect(body.total).toBe(1)
+  })
+
+  it('rejects q longer than 80 characters', async () => {
+    const res = await app.inject({
+      method: 'GET',
+      url: `/api/v1/wall/posts?q=${'字'.repeat(81)}`
+    })
+    expect(res.statusCode).toBe(400)
+    expect(res.json().code).toBe('QUERY_TOO_LONG')
+  })
+
+  it('filters by authorAnonId', async () => {
+    const u1 = await makeIdentity('小明')
+    const u2 = await makeIdentity('小红')
+    await makePost(u1, '小明的帖子一')
+    await makePost(u1, '小明的帖子二')
+    await makePost(u2, '小红的帖子')
+
+    const res = await app.inject({
+      method: 'GET',
+      url: `/api/v1/wall/posts?authorAnonId=${u1}`
+    })
+    const body = res.json()
+    expect(body.items).toHaveLength(2)
+    expect(body.items.every((p: { authorAnonId: string }) => p.authorAnonId === u1)).toBe(true)
+
+    const withTag = await app.inject({
+      method: 'GET',
+      url: `/api/v1/wall/posts?authorAnonId=${u1}&tag=${encodeURIComponent('求助')}`
+    })
+    expect(withTag.json().items).toHaveLength(0)
+  })
+
+  it('filters by comma-separated ids, dedupes and ignores invalid tokens', async () => {
+    const anonId = await makeIdentity()
+    const first = await makePost(anonId, '帖子一')
+    const second = await makePost(anonId, '帖子二')
+    const third = await makePost(anonId, '帖子三')
+
+    const res = await app.inject({
+      method: 'GET',
+      url: `/api/v1/wall/posts?ids=${first.id},abc,-1,1.5,${third.id},${first.id},999999,`
+    })
+    const body = res.json()
+    expect(res.statusCode).toBe(200)
+    expect(body.items.map((p: { id: number }) => p.id)).toEqual([third.id, first.id])
+    expect(body.total).toBe(2)
+    expect(body.items.some((p: { id: number }) => p.id === second.id)).toBe(false)
+
+    const onlyInvalid = await app.inject({
+      method: 'GET',
+      url: '/api/v1/wall/posts?ids=abc,-1,1.5'
+    })
+    expect(onlyInvalid.json().items).toHaveLength(0)
+    expect(onlyInvalid.json().total).toBe(0)
+  })
+
+  it('rejects more than 100 ids and allows exactly 100', async () => {
+    const ids = Array.from({ length: 100 }, (_, i) => i + 1)
+    const ok = await app.inject({
+      method: 'GET',
+      url: `/api/v1/wall/posts?ids=${ids.join(',')}`
+    })
+    expect(ok.statusCode).toBe(200)
+    expect(ok.json().items).toHaveLength(0)
+
+    const tooMany = await app.inject({
+      method: 'GET',
+      url: `/api/v1/wall/posts?ids=${[...ids, 101].join(',')}`
+    })
+    expect(tooMany.statusCode).toBe(400)
+    expect(tooMany.json().code).toBe('TOO_MANY_IDS')
+  })
+
+  it('does not expose hidden posts through q, authorAnonId or ids', async () => {
+    const author = await makeIdentity('小明')
+    const post = await makePost(author, '隐藏帖子的关键词')
+    for (let i = 0; i < 3; i++) {
+      const reporter = await makeIdentity()
+      await app.inject({
+        method: 'POST',
+        url: `/api/v1/wall/posts/${post.id}/report`,
+        payload: { anonId: reporter, reason: '垃圾广告' }
+      })
+    }
+
+    const byQ = await app.inject({
+      method: 'GET',
+      url: `/api/v1/wall/posts?q=${encodeURIComponent('隐藏帖子的关键词')}`
+    })
+    expect(byQ.json().items).toHaveLength(0)
+
+    const byAuthor = await app.inject({
+      method: 'GET',
+      url: `/api/v1/wall/posts?authorAnonId=${author}`
+    })
+    expect(byAuthor.json().items).toHaveLength(0)
+
+    const byIds = await app.inject({
+      method: 'GET',
+      url: `/api/v1/wall/posts?ids=${post.id}`
+    })
+    expect(byIds.json().items).toHaveLength(0)
+  })
+
+  it('sanitizes page and pageSize', async () => {
+    const anonId = await makeIdentity()
+    for (let i = 0; i < 3; i++) {
+      await makePost(anonId, `分页内容${i}`)
+    }
+
+    const zero = await app.inject({
+      method: 'GET',
+      url: '/api/v1/wall/posts?page=0&pageSize=0'
+    })
+    expect(zero.json()).toMatchObject({ page: 1, pageSize: 1, total: 3, hasMore: true })
+    expect(zero.json().items).toHaveLength(1)
+
+    const huge = await app.inject({
+      method: 'GET',
+      url: '/api/v1/wall/posts?page=abc&pageSize=999'
+    })
+    expect(huge.json()).toMatchObject({ page: 1, pageSize: 100, total: 3, hasMore: false })
+    expect(huge.json().items).toHaveLength(3)
+
+    const fallback = await app.inject({
+      method: 'GET',
+      url: '/api/v1/wall/posts?page=2&pageSize=bad'
+    })
+    expect(fallback.json()).toMatchObject({ page: 2, pageSize: 10, total: 3, hasMore: false })
+    expect(fallback.json().items).toHaveLength(0)
+
+    const negative = await app.inject({
+      method: 'GET',
+      url: '/api/v1/wall/posts?page=-5&pageSize=-3'
+    })
+    expect(negative.json()).toMatchObject({ page: 1, pageSize: 1, total: 3, hasMore: true })
+  })
+
+  it('uses the first value for repeated query parameters without error', async () => {
+    const anonId = await makeIdentity()
+    const post = await makePost(anonId, '重复参数关键词')
+    const res = await app.inject({
+      method: 'GET',
+      url:
+        `/api/v1/wall/posts?q=${encodeURIComponent('重复参数关键词')}&q=其他` +
+        `&ids=${post.id}&ids=999999`
+    })
+    expect(res.statusCode).toBe(200)
+    expect(res.json().items.map((p: { id: number }) => p.id)).toEqual([post.id])
+  })
+})
+
 describe('GET /api/v1/wall/posts/:id', () => {
   it('returns a single post', async () => {
     const anonId = await makeIdentity()

@@ -1,4 +1,4 @@
-import type { FastifyPluginAsync, FastifyReply } from 'fastify'
+import type { FastifyPluginAsync, FastifyReply, FastifyRequest } from 'fastify'
 import { POST_TAGS, type PostSort } from '@campusmesh/shared'
 import {
   addComment,
@@ -6,18 +6,93 @@ import {
   createReport,
   detectSensitive,
   getPost,
+  getProfile,
   getUser,
   listCommentsPaged,
   listPosts,
-  toggleLike
+  MAX_POST_PAGE_SIZE,
+  toggleLike,
+  verifyAnonymousToken
 } from '../store'
 
 const MAX_POST_LEN = 2000
 const MAX_COMMENT_LEN = 500
 const COMMENT_PAGE_SIZE = 5
+const DEFAULT_POST_PAGE_SIZE = 10
+const MAX_QUERY_LEN = 80
+const MAX_QUERY_IDS = 100
 
 function notAuthenticated(reply: FastifyReply) {
   return reply.code(401).send({ code: 'NOT_AUTHENTICATED', message: '请先创建匿名身份' })
+}
+
+/**
+ * 公开资料模式写操作的令牌校验（抗顶替）。
+ *
+ * 规则：
+ * - 用户资料为 public 模式时，发帖/评论必须携带与 anonId 匹配的
+ *   `x-anon-token`（createAnonymousIdentity 返回、由本机 localStorage 保存）。
+ *   缺失令牌返回 401 TOKEN_REQUIRED，错误令牌返回 401 INVALID_TOKEN。
+ * - 未创建资料或资料为 anonymous 模式时保持原有行为，不要求令牌。
+ * - 资料注册/更新本身改用 ECDSA 签名鉴权，见 routes/profile.ts。
+ */
+function requirePublicWriteToken(
+  request: FastifyRequest,
+  reply: FastifyReply,
+  anonId: string
+): boolean {
+  const profile = getProfile(anonId)
+  if (profile?.mode !== 'public') return true
+  const header = request.headers['x-anon-token']
+  const token = Array.isArray(header) ? header[0] : header
+  if (!token) {
+    reply.code(401).send({
+      code: 'TOKEN_REQUIRED',
+      message: '公开资料模式需要本机身份令牌，请到「我的」重新进入或重置本机身份'
+    })
+    return false
+  }
+  if (!verifyAnonymousToken(anonId, token)) {
+    reply.code(401).send({
+      code: 'INVALID_TOKEN',
+      message: '身份令牌无效，请到「我的」重置本机匿名身份'
+    })
+    return false
+  }
+  return true
+}
+
+/** 重复的查询参数会被解析成数组；统一取第一个值，避免类型异常变成 500 */
+function firstQueryValue(value: string | string[] | undefined): string | undefined {
+  return Array.isArray(value) ? value[0] : value
+}
+
+function sanitizePage(value: string | undefined): number {
+  const n = Number(value)
+  return Number.isFinite(n) ? Math.max(1, Math.trunc(n)) : 1
+}
+
+function sanitizePageSize(value: string | undefined): number {
+  const n = Number(value)
+  if (!Number.isFinite(n)) return DEFAULT_POST_PAGE_SIZE
+  return Math.min(MAX_POST_PAGE_SIZE, Math.max(1, Math.trunc(n)))
+}
+
+/**
+ * 解析逗号分隔的帖子 id：非法 token 直接忽略并去重。
+ * 空参数视为未提供；参数存在但没有任何合法 id 时返回空数组（即无匹配结果）。
+ */
+function parseIds(raw: string | undefined): { ids?: number[]; tooMany: boolean } {
+  if (raw === undefined || raw.trim() === '') return { tooMany: false }
+  const unique = new Set<number>()
+  for (const token of raw.split(',')) {
+    const trimmed = token.trim()
+    if (!/^\d+$/.test(trimmed)) continue
+    const n = Number(trimmed)
+    if (Number.isSafeInteger(n) && n > 0) unique.add(n)
+  }
+  if (unique.size > MAX_QUERY_IDS) return { ids: [], tooMany: true }
+  return { ids: [...unique], tooMany: false }
 }
 
 export const wallRoutes: FastifyPluginAsync = async (app) => {
@@ -28,6 +103,7 @@ export const wallRoutes: FastifyPluginAsync = async (app) => {
   }>('/wall/posts', async (request, reply) => {
     const { tag, content, image, anonId } = request.body ?? {}
     if (!anonId || !getUser(anonId)) return notAuthenticated(reply)
+    if (!requirePublicWriteToken(request, reply, anonId)) return
 
     const text = (content ?? '').trim()
     if (!text) {
@@ -54,14 +130,43 @@ export const wallRoutes: FastifyPluginAsync = async (app) => {
   })
 
   app.get<{
-    Querystring: { page?: string; pageSize?: string; tag?: string; sort?: string }
-  }>('/wall/posts', async (request) => {
-    const { page, pageSize, tag, sort } = request.query
+    Querystring: {
+      page?: string | string[]
+      pageSize?: string | string[]
+      tag?: string | string[]
+      sort?: string | string[]
+      q?: string | string[]
+      authorAnonId?: string | string[]
+      ids?: string | string[]
+    }
+  }>('/wall/posts', async (request, reply) => {
+    const page = firstQueryValue(request.query.page)
+    const pageSize = firstQueryValue(request.query.pageSize)
+    const tag = firstQueryValue(request.query.tag)
+    const sort = firstQueryValue(request.query.sort)
+    const q = firstQueryValue(request.query.q)
+    const authorAnonId = firstQueryValue(request.query.authorAnonId)
+    const ids = firstQueryValue(request.query.ids)
+    const keyword = (q ?? '').trim()
+    if (keyword.length > MAX_QUERY_LEN) {
+      return reply
+        .code(400)
+        .send({ code: 'QUERY_TOO_LONG', message: `搜索关键词不能超过 ${MAX_QUERY_LEN} 字` })
+    }
+    const parsedIds = parseIds(ids)
+    if (parsedIds.tooMany) {
+      return reply
+        .code(400)
+        .send({ code: 'TOO_MANY_IDS', message: `一次最多查询 ${MAX_QUERY_IDS} 个帖子` })
+    }
     const options: Parameters<typeof listPosts>[0] = {
-      page: page ? Number(page) : 1,
-      pageSize: pageSize ? Number(pageSize) : 10,
+      page: sanitizePage(page),
+      pageSize: sanitizePageSize(pageSize),
       tag: tag || undefined,
-      sort: sort === 'hot' ? 'hot' : ('latest' as PostSort)
+      sort: sort === 'hot' ? 'hot' : ('latest' as PostSort),
+      q: keyword || undefined,
+      authorAnonId: authorAnonId?.trim() || undefined,
+      ids: parsedIds.ids
     }
     return listPosts(options)
   })
@@ -109,6 +214,7 @@ export const wallRoutes: FastifyPluginAsync = async (app) => {
   }>('/wall/posts/:id/comments', async (request, reply) => {
     const { anonId, content, parentId } = request.body ?? {}
     if (!anonId || !getUser(anonId)) return notAuthenticated(reply)
+    if (!requirePublicWriteToken(request, reply, anonId)) return
 
     const text = (content ?? '').trim()
     if (!text) {

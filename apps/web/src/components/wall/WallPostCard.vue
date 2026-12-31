@@ -7,6 +7,7 @@ const draft = defineModel<string>('draft', { required: true })
 defineProps<{
   post: WallPost
   liked: boolean
+  bookmarked: boolean
   open: boolean
   comments: WallComment[]
   commentLoading: boolean
@@ -19,6 +20,7 @@ defineProps<{
 
 const emit = defineEmits<{
   toggleLike: [post: WallPost]
+  toggleBookmark: [post: WallPost]
   toggleComments: [post: WallPost]
   loadMoreComments: [post: WallPost]
   reportPost: [id: number]
@@ -33,7 +35,17 @@ const emit = defineEmits<{
   <article class="post-card">
     <div class="post-head">
       <span class="tag">{{ post.tag }}</span>
-      <span class="muted">{{ post.authorName }} · {{ timeAgo(post.createdAt) }}</span>
+      <span class="muted author-line">
+        {{ post.authorName }}
+        <span
+          v-if="post.authorCode"
+          class="identity-badge"
+          :title="`身份特征码 ${post.authorCode}（公开资料模式）`"
+        >
+          身份码 {{ post.authorCode }}
+        </span>
+        · {{ timeAgo(post.createdAt) }}
+      </span>
       <button
         class="icon-btn"
         type="button"
@@ -66,6 +78,17 @@ const emit = defineEmits<{
         @click="emit('toggleComments', post)"
       >
         💬 {{ post.commentCount }}
+      </button>
+      <button
+        class="action-btn"
+        type="button"
+        :class="{ on: bookmarked }"
+        :aria-pressed="bookmarked"
+        :title="bookmarked ? '取消收藏' : '收藏'"
+        @click="emit('toggleBookmark', post)"
+      >
+        <span aria-hidden="true">{{ bookmarked ? '★' : '☆' }}</span>
+        {{ bookmarked ? '已收藏' : '收藏' }}
       </button>
     </div>
 
@@ -134,6 +157,23 @@ const emit = defineEmits<{
   align-items: center;
   gap: 10px;
   margin-bottom: 8px;
+}
+.author-line {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.identity-badge {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--light);
+  color: var(--navy);
+  font-family: 'Consolas', 'SFMono-Regular', Menlo, monospace;
+  font-size: 11px;
+  line-height: 1.5;
+  white-space: nowrap;
 }
 .post-content {
   margin: 0 0 10px;

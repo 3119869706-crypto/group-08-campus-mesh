@@ -6,6 +6,13 @@ import { WebRtcChatConnection, type ChatConnection } from '../lib/webrtc/webrtc-
 import { buildSignalUrl } from '../lib/webrtc/protocol'
 import type { ChatMessage, Conversation, ConversationView } from '../lib/chat/chat-types'
 import {
+  canRecall,
+  decodeEnvelope,
+  encodeRecallEnvelope,
+  encodeTextEnvelope,
+  RECALLED_TEXT
+} from '../lib/chat/message-envelope'
+import {
   getAllConversations,
   getMessages,
   putConversation,
@@ -193,6 +200,54 @@ export function useChatRoom() {
     }
   }
 
+  /** 标记消息为已撤回并落库；若它是当前会话最后一条，预览同步改为占位文案 */
+  async function markMessageRecalled(message: ChatMessage) {
+    if (message.recalled) return
+    message.recalled = true
+    await persistMessage(message)
+    const last = messages.value[messages.value.length - 1]
+    if (last && last.id === message.id) {
+      void upsertConv({
+        id: message.conversationId,
+        lastMessage: RECALLED_TEXT,
+        lastActive: Date.now(),
+        connection: connKind.value
+      })
+    }
+  }
+
+  /** 收到对端撤回：按消息 id 匹配本地记录（含历史记录） */
+  async function markRemoteRecalled(targetId: string) {
+    const target = messages.value.find(m => m.id === targetId)
+    if (!target) return
+    await markMessageRecalled(target)
+  }
+
+  /** DataChannel 入站：信封文本 / 撤回 / 旧版纯文本 */
+  function handleIncoming(raw: string) {
+    const decoded = decodeEnvelope(raw)
+    if (!decoded) return
+    if (decoded.type === 'recall') {
+      void markRemoteRecalled(decoded.targetId)
+      return
+    }
+    const id = decoded.id ?? uid()
+    const ts = decoded.ts ?? Date.now()
+    // 稳定 id 去重：重连补发等场景下同一条消息可能重复到达
+    if (messages.value.some(m => m.id === id)) return
+    const message: ChatMessage = {
+      id,
+      conversationId: roomId.value,
+      self: false,
+      text: decoded.text,
+      ts,
+      status: 'sent'
+    }
+    messages.value.push(message)
+    void persistMessage(message)
+    void upsertConv({ id: roomId.value, lastMessage: decoded.text, lastActive: ts, connection: connKind.value })
+  }
+
   function startConnection(initiator: boolean) {
     if (!signaling.value || !peerId.value) return
     connection.value?.dispose()
@@ -214,17 +269,7 @@ export function useChatRoom() {
       }
     })
     conn.onIncoming(text => {
-      const message: ChatMessage = {
-        id: uid(),
-        conversationId: roomId.value,
-        self: false,
-        text,
-        ts: Date.now(),
-        status: 'sent'
-      }
-      messages.value.push(message)
-      void persistMessage(message)
-      void upsertConv({ id: roomId.value, lastMessage: text, lastActive: message.ts, connection: connKind.value })
+      handleIncoming(text)
     })
     connection.value = conn
     connKind.value = 'connecting'
@@ -235,12 +280,12 @@ export function useChatRoom() {
     if (!connection.value || !roomId.value) return
     const pending = pendingMessages(messages.value)
     for (const m of pending) {
-      // 仅补发当前房间的消息
-      if (m.conversationId !== roomId.value) continue
+      // 仅补发当前房间、未撤回的消息
+      if (m.conversationId !== roomId.value || m.recalled) continue
       m.status = 'sending'
       await persistMessage(m)
       try {
-        await connection.value.send(m.text)
+        await connection.value.send(encodeTextEnvelope({ id: m.id, ts: m.ts, text: m.text }))
         m.status = 'sent'
       } catch {
         m.status = 'failed'
@@ -324,7 +369,7 @@ export function useChatRoom() {
     await persistMessage(added)
     void upsertConv({ id: roomId.value, lastMessage: content, lastActive: message.ts, connection: connKind.value })
     try {
-      await connection.value.send(content)
+      await connection.value.send(encodeTextEnvelope({ id: message.id, ts: message.ts, text: message.text }))
       added.status = 'sent'
     } catch {
       added.status = 'failed'
@@ -333,16 +378,34 @@ export function useChatRoom() {
   }
 
   async function retryMessage(message: ChatMessage) {
-    if (!connection.value) return
+    // 已撤回的消息不再重试/重发
+    if (!connection.value || message.recalled) return
     message.status = 'sending'
     await persistMessage(message)
     try {
-      await connection.value.send(message.text)
+      await connection.value.send(encodeTextEnvelope({ id: message.id, ts: message.ts, text: message.text }))
       message.status = 'sent'
     } catch {
       message.status = 'failed'
     }
     await persistMessage(message)
+  }
+
+  /**
+   * 撤回自己的已送达消息（2 分钟内）。
+   * 先发撤回信封，成功后再标记本地并落库；发送失败只上报错误，不改变消息状态。
+   * @returns 是否撤回成功
+   */
+  async function recallMessage(message: ChatMessage): Promise<boolean> {
+    if (!connection.value || !canRecall(message, Date.now())) return false
+    try {
+      await connection.value.send(encodeRecallEnvelope({ targetId: message.id, ts: Date.now() }))
+    } catch {
+      errorMessage.value = '撤回失败，消息未送达，请稍后重试'
+      return false
+    }
+    await markMessageRecalled(message)
+    return true
   }
 
   /** 点击左侧历史会话：先展示本地历史，再尝试用保存的口令重新加入实时房间 */
@@ -428,6 +491,7 @@ export function useChatRoom() {
     joinRoom,
     sendMessage,
     retryMessage,
+    recallMessage,
     openConversation,
     backToForm,
     leaveRoom,
