@@ -5,6 +5,93 @@ export interface AnonymousIdentity {
   expiresIn: number
 }
 
+// ============ 个人资料与身份特征码 ============
+
+export type ProfileMode = 'public' | 'anonymous'
+
+/** 资料字段长度上限（按 JS 字符串长度计）。displayName 必填，其余可选。 */
+export const PROFILE_FIELD_LIMITS = {
+  displayName: 24,
+  school: 40,
+  major: 40,
+  grade: 20,
+  bio: 200
+} as const
+
+/** 签名/校验前拼接的域分隔前缀，避免签名被其他用途复用。 */
+export const PROFILE_SIGNING_CONTEXT = 'CampusMeshProfile:v1\n'
+
+/** 身份特征码格式：CM-XXXX-XXXX-XXXX，12 位大写十六进制。 */
+export const IDENTITY_CODE_PATTERN = /^CM-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}$/
+
+/** 公钥 JWK：只接受 P-256 的公开分量，绝不包含私钥 d。 */
+export interface ProfilePublicJwk {
+  kty: 'EC'
+  crv: 'P-256'
+  x: string
+  y: string
+}
+
+/**
+ * 规范化后的完整资料载荷（可选字段统一为空字符串）。
+ * 客户端签名与服务端验签都使用该结构与固定字段顺序。
+ */
+export interface ProfilePayload {
+  code: string
+  displayName: string
+  school: string
+  major: string
+  grade: string
+  bio: string
+  mode: ProfileMode
+}
+
+/** 服务端保存并向客户端返回的公开资料视图。 */
+export interface PublicProfile extends ProfilePayload {
+  anonId: string
+  publicKey: ProfilePublicJwk
+  updatedAt: string
+}
+
+/** PUT /api/v1/profile 的请求体。 */
+export interface ProfileRegistration {
+  anonId: string
+  publicKey: ProfilePublicJwk
+  profile: ProfilePayload
+  signature: string
+}
+
+/** 固定字段顺序的规范化 JSON（无空白），用于签名载荷。 */
+export function canonicalProfileJson(profile: ProfilePayload): string {
+  return JSON.stringify({
+    code: profile.code,
+    displayName: profile.displayName,
+    school: profile.school,
+    major: profile.major,
+    grade: profile.grade,
+    bio: profile.bio,
+    mode: profile.mode
+  })
+}
+
+/** 实际参与 ECDSA 签名的 UTF-8 文本：CampusMeshProfile:v1\n + 规范化 JSON。 */
+export function profileSigningPayload(profile: ProfilePayload): string {
+  return `${PROFILE_SIGNING_CONTEXT}${canonicalProfileJson(profile)}`
+}
+
+/**
+ * 由 SHA-256 摘要（十六进制，至少 12 位）生成身份特征码。
+ * 取摘要前 12 个十六进制字符（48 bit），格式 CM-XXXX-XXXX-XXXX。
+ */
+export function formatIdentityCode(digestHex: string): string {
+  const hex = digestHex.trim().toLowerCase()
+  if (!/^[0-9a-f]{12,}$/.test(hex)) {
+    throw new Error('INVALID_DIGEST_HEX')
+  }
+  const part = hex.slice(0, 12).toUpperCase()
+  return `CM-${part.slice(0, 4)}-${part.slice(4, 8)}-${part.slice(8, 12)}`
+}
+
 export interface HealthStatus {
   status: 'ok'
   time: string
@@ -29,6 +116,8 @@ export interface WallPost {
   image?: string
   authorAnonId: string
   authorName: string
+  /** 公开资料模式下发布者的身份特征码；匿名模式或历史数据不带此字段 */
+  authorCode?: string
   createdAt: string
   likeCount: number
   commentCount: number
@@ -51,6 +140,8 @@ export interface WallComment {
   parentId: number | null
   authorAnonId: string
   authorName: string
+  /** 公开资料模式下评论者的身份特征码；匿名模式或历史数据不带此字段 */
+  authorCode?: string
   content: string
   createdAt: string
   hidden: boolean

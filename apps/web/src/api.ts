@@ -7,6 +7,8 @@ import type {
   PagedResult,
   PostSort,
   PostTag,
+  ProfileRegistration,
+  PublicProfile,
   Report,
   SensitiveResult,
   SummaryRequest,
@@ -19,6 +21,7 @@ import type {
   WallComment,
   WallPost
 } from '@campusmesh/shared'
+import { loadAnonToken } from './lib/profile/store'
 
 const base = import.meta.env.VITE_API_BASE ?? '/api/v1'
 
@@ -40,9 +43,17 @@ export class ApiRequestError extends Error {
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let res: Response
   try {
+    const method = (init?.method ?? 'GET').toUpperCase()
+    // 写请求自动附带本机匿名身份令牌（x-anon-token）。
+    // 服务端只在“公开资料模式”的发帖/评论上强制校验；匿名模式与旧接口会忽略该头。
+    const token = method === 'GET' || method === 'HEAD' ? '' : loadAnonToken()
     res = await fetch(`${base}${path}`, {
-      headers: { 'Content-Type': 'application/json' },
-      ...init
+      ...init,
+      headers: {
+        'Content-Type': 'application/json',
+        ...(token ? { 'x-anon-token': token } : {}),
+        ...(init?.headers ?? {})
+      }
     })
   } catch {
     throw new ApiRequestError(0, { code: 'NETWORK_ERROR', message: '无法连接到服务器，请检查网络' })
@@ -66,6 +77,24 @@ export function createIdentity(nickname?: string): Promise<AnonymousIdentity> {
     method: 'POST',
     body: JSON.stringify(nickname ? { nickname } : {})
   })
+}
+
+// ---------- 个人资料与身份特征码 ----------
+
+/**
+ * 注册/更新签名资料（公开资料或匿名模式）。
+ * 请求体只包含 anonId、公开 JWK、规范化资料与签名；私钥始终留在本机。
+ */
+export function saveProfileApi(payload: ProfileRegistration): Promise<PublicProfile> {
+  return request<PublicProfile>('/profile', {
+    method: 'PUT',
+    body: JSON.stringify(payload)
+  })
+}
+
+/** 读取公开模式资料；匿名模式或不存在时服务端返回 404。 */
+export function fetchPublicProfile(anonId: string): Promise<PublicProfile> {
+  return request<PublicProfile>(`/profile/${encodeURIComponent(anonId)}`)
 }
 
 // ---------- 帖子 #7 ----------
