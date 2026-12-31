@@ -331,3 +331,87 @@ export interface ScheduleWeeklyPlanResponse {
   source: 'rules' | 'ai'
   generatedAt: string
 }
+
+// ===== 群聊 / 频道（服务端内存转发，不落库、非端到端加密） =====
+
+export type GroupKind = 'group' | 'channel'
+export type GroupRole = 'owner' | 'member'
+
+/** 每个群聊/频道在服务端内存中保留的最近消息条数 */
+export const GROUP_HISTORY_LIMIT = 100
+export const GROUP_MESSAGE_MAX_LENGTH = 2000
+export const GROUP_MAX_MEMBERS = 100
+/** 群聊/频道在服务端内存中的存活时间（24 小时） */
+export const GROUP_TTL_MS = 24 * 60 * 60 * 1000
+export const GROUP_NAME_MAX_LENGTH = 40
+export const GROUP_NICKNAME_MAX_LENGTH = 30
+export const GROUP_RECALLED_CONTENT = '消息已撤回'
+
+export interface GroupInfo {
+  /** 6 位数字群号/频道号 */
+  id: string
+  name: string
+  kind: GroupKind
+  /** 创建者的稳定成员 ID；频道中只有该 ID 可以发言 */
+  ownerId: string
+  /** 4 位数字口令，加入时必填 */
+  passcode: string
+  memberCount: number
+}
+
+export interface GroupMember {
+  id: string
+  name: string
+  role: GroupRole
+  /** 当前是否有在线 WebSocket 连接；服务端转发时补充 */
+  online?: boolean
+}
+
+export interface GroupMessage {
+  id: string
+  groupId: string
+  senderId: string
+  senderName: string
+  content: string
+  createdAt: number
+  recalled: boolean
+}
+
+export type GroupErrorCode =
+  | 'INVALID_MESSAGE'
+  | 'INVALID_NAME'
+  | 'INVALID_KIND'
+  | 'INVALID_OWNER'
+  | 'INVALID_MEMBER'
+  | 'INVALID_NICKNAME'
+  | 'GROUP_NOT_FOUND'
+  | 'INVALID_PASSCODE'
+  | 'GROUP_EXPIRED'
+  | 'GROUP_FULL'
+  | 'NOT_IN_GROUP'
+  | 'FORBIDDEN'
+  | 'MESSAGE_TOO_LONG'
+  | 'MESSAGE_NOT_FOUND'
+  | 'INTERNAL_ERROR'
+
+export type GroupClientMessage =
+  | { type: 'group:create'; name: string; kind: GroupKind; ownerId: string; nickname: string }
+  | { type: 'group:join'; groupId: string; passcode: string; memberId: string; nickname: string }
+  | { type: 'group:leave'; groupId: string }
+  | { type: 'group:message'; groupId: string; content: string }
+  | { type: 'group:recall'; groupId: string; messageId: string }
+
+export type GroupServerMessage =
+  | { type: 'hello'; peerId: string }
+  | { type: 'group:created'; group: GroupInfo; messages: GroupMessage[] }
+  | {
+      type: 'group:joined'
+      group: GroupInfo
+      members: GroupMember[]
+      messages: GroupMessage[]
+      role: GroupRole
+    }
+  | { type: 'group:members'; groupId: string; members: GroupMember[] }
+  | { type: 'group:message'; groupId: string; message: GroupMessage }
+  | { type: 'group:recall'; groupId: string; messageId: string }
+  | { type: 'error'; code: GroupErrorCode; message: string }
