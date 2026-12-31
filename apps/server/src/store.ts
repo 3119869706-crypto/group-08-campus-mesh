@@ -121,23 +121,53 @@ export function getPost(id: number): WallPost | undefined {
   return posts.get(id)
 }
 
+export const MAX_POST_PAGE_SIZE = 100
+
 export interface ListPostOptions {
   page?: number
   pageSize?: number
   tag?: string
   sort?: PostSort
+  /** 关键词：匹配正文、作者昵称或分类（不区分大小写） */
+  q?: string
+  /** 仅返回指定帖子 id；空数组表示过滤后没有结果 */
+  ids?: number[]
+  /** 仅返回指定匿名身份发布的帖子 */
+  authorAnonId?: string
   includeHidden?: boolean
   now?: number
 }
 
 export function listPosts(options: ListPostOptions = {}): PagedResult<WallPost> {
-  const page = Math.max(1, options.page ?? 1)
-  const pageSize = options.pageSize ?? 10
+  const rawPage = options.page ?? 1
+  const page = Number.isFinite(rawPage) ? Math.max(1, Math.trunc(rawPage)) : 1
+  const rawPageSize = options.pageSize ?? 10
+  const pageSize = Number.isFinite(rawPageSize)
+    ? Math.min(MAX_POST_PAGE_SIZE, Math.max(1, Math.trunc(rawPageSize)))
+    : 10
   const now = options.now ?? Date.now()
 
   let list = Array.from(posts.values()).filter((p) => options.includeHidden || !p.hidden)
   if (options.tag) {
     list = list.filter((p) => p.tag === options.tag)
+  }
+  const q = options.q?.trim().toLowerCase()
+  if (q) {
+    list = list.filter(
+      (p) =>
+        p.content.toLowerCase().includes(q) ||
+        p.authorName.toLowerCase().includes(q) ||
+        p.tag.toLowerCase().includes(q)
+    )
+  }
+  const authorAnonId = options.authorAnonId?.trim()
+  if (authorAnonId) {
+    list = list.filter((p) => p.authorAnonId === authorAnonId)
+  }
+  if (options.ids !== undefined) {
+    // 忽略非法 id（负数、小数、NaN 等）；若没有任何合法 id，则结果为空
+    const wanted = new Set(options.ids.filter((id) => Number.isInteger(id) && id > 0))
+    list = list.filter((p) => wanted.has(p.id))
   }
 
   if (options.sort === 'hot') {

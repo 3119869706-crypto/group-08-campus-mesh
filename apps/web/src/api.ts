@@ -75,6 +75,12 @@ export function fetchPosts(params: {
   pageSize: number
   tag?: string
   sort: PostSort
+  /** 关键词：匹配正文、作者昵称或分类 */
+  q?: string
+  /** 仅加载指定帖子（如收藏列表）；调用方负责不超过服务端 100 个的上限 */
+  ids?: number[]
+  /** 仅加载某个匿名用户发布的帖子 */
+  authorAnonId?: string
 }): Promise<PagedResult<WallPost>> {
   const q = new URLSearchParams({
     page: String(params.page),
@@ -82,6 +88,9 @@ export function fetchPosts(params: {
     sort: params.sort
   })
   if (params.tag) q.set('tag', params.tag)
+  if (params.q) q.set('q', params.q)
+  if (params.ids?.length) q.set('ids', params.ids.join(','))
+  if (params.authorAnonId) q.set('authorAnonId', params.authorAnonId)
   return request<PagedResult<WallPost>>(`/wall/posts?${q.toString()}`)
 }
 

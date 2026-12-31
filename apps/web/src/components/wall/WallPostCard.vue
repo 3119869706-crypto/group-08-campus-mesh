@@ -7,6 +7,7 @@ const draft = defineModel<string>('draft', { required: true })
 defineProps<{
   post: WallPost
   liked: boolean
+  bookmarked: boolean
   open: boolean
   comments: WallComment[]
   commentLoading: boolean
@@ -19,6 +20,7 @@ defineProps<{
 
 const emit = defineEmits<{
   toggleLike: [post: WallPost]
+  toggleBookmark: [post: WallPost]
   toggleComments: [post: WallPost]
   loadMoreComments: [post: WallPost]
   reportPost: [id: number]
@@ -66,6 +68,17 @@ const emit = defineEmits<{
         @click="emit('toggleComments', post)"
       >
         💬 {{ post.commentCount }}
+      </button>
+      <button
+        class="action-btn"
+        type="button"
+        :class="{ on: bookmarked }"
+        :aria-pressed="bookmarked"
+        :title="bookmarked ? '取消收藏' : '收藏'"
+        @click="emit('toggleBookmark', post)"
+      >
+        <span aria-hidden="true">{{ bookmarked ? '★' : '☆' }}</span>
+        {{ bookmarked ? '已收藏' : '收藏' }}
       </button>
     </div>
 

@@ -1,11 +1,23 @@
 import { computed, ref, type Ref } from 'vue'
-import { POST_TAGS, type PostTag, type PostSort, type SensitiveHit, type WallPost } from '@campusmesh/shared'
+import {
+  POST_TAGS,
+  type PagedResult,
+  type PostSort,
+  type PostTag,
+  type SensitiveHit,
+  type WallPost
+} from '@campusmesh/shared'
 import { ApiRequestError, checkSensitive, createPostApi, fetchPosts, likePost } from '../../api'
+import { useBookmarkedPosts } from '../../lib/wall/bookmark-store'
 import { useLikedPosts } from '../../lib/wall/like-store'
 
 const PAGE_SIZE = 10
+const MAX_IDS_PER_QUERY = 100
 
 type LoadState = 'loading' | 'error' | 'ready'
+
+/** 信息流视角：全部 / 仅收藏 / 仅我的帖子 */
+export type WallFilterMode = 'all' | 'favorites' | 'mine'
 
 interface WallPostsDeps {
   anonId: Ref<string>
@@ -14,7 +26,14 @@ interface WallPostsDeps {
   showNotice: (msg: string) => void
 }
 
-/** 校园墙信息流：加载/分页/筛选、发帖（含敏感词实时检测）、点赞，均为组件原有逻辑 */
+interface PostFilterParams {
+  tag?: PostTag
+  sort: PostSort
+  q?: string
+  authorAnonId?: string
+}
+
+/** 校园墙信息流：加载/分页/筛选/搜索、发帖（含敏感词实时检测）、点赞、收藏，均为组件原有逻辑 */
 export function useWallPosts(deps: WallPostsDeps) {
   const { anonId, ensureIdentity, clearIdentity, showNotice } = deps
 
@@ -26,22 +45,103 @@ export function useWallPosts(deps: WallPostsDeps) {
   const hasMore = ref(false)
   const loadingMore = ref(false)
 
-  // 筛选与排序
+  // 筛选、搜索与排序
   const filterTag = ref<PostTag | ''>('')
   const sort = ref<PostSort>('latest')
+  const searchQuery = ref('')
+  const filterMode = ref<WallFilterMode>('all')
 
   // 当前用户已点赞的帖子（响应式并持久化到 localStorage，刷新后高亮不丢失）
   const { isLiked, toggle: persistLike } = useLikedPosts()
 
+  // 本地收藏（持久化到 localStorage，刷新后不丢失；收藏筛选按 ids 请求服务端）
+  const { bookmarkedIds, isBookmarked, toggle: persistBookmark } = useBookmarkedPosts()
+
+  // 当前生效的筛选参数；服务端按 AND 组合 q/tag/authorAnonId/ids
+  function currentFilter(): PostFilterParams {
+    return {
+      tag: filterTag.value || undefined,
+      sort: sort.value,
+      q: searchQuery.value.trim() || undefined,
+      authorAnonId: filterMode.value === 'mine' ? anonId.value || undefined : undefined
+    }
+  }
+
+  // 让每次加载都能判断自己是否已被更新的筛选请求取代，避免旧响应覆盖新结果
+  let requestSeq = 0
+
+  async function fetchBookmarkedPage(
+    ids: number[],
+    targetPage: number,
+    filter: PostFilterParams
+  ): Promise<PagedResult<WallPost>> {
+    if (ids.length <= MAX_IDS_PER_QUERY) {
+      return fetchPosts({ ...filter, page: targetPage, pageSize: PAGE_SIZE, ids })
+    }
+
+    // 服务端一次最多接受 100 个 ids：超过时按批次取回全部收藏，再在本地排序分页。
+    const chunks: number[][] = []
+    for (let i = 0; i < ids.length; i += MAX_IDS_PER_QUERY) {
+      chunks.push(ids.slice(i, i + MAX_IDS_PER_QUERY))
+    }
+    const results = await Promise.all(
+      chunks.map((chunk) =>
+        fetchPosts({
+          ...filter,
+          page: 1,
+          pageSize: MAX_IDS_PER_QUERY,
+          ids: chunk
+        })
+      )
+    )
+    const seen = new Set<number>()
+    const all: WallPost[] = []
+    for (const result of results) {
+      for (const post of result.items) {
+        if (seen.has(post.id)) continue
+        seen.add(post.id)
+        all.push(post)
+      }
+    }
+    if (filter.sort === 'hot') {
+      all.sort((a, b) => b.hotScore - a.hotScore || b.id - a.id)
+    } else {
+      all.sort((a, b) => b.id - a.id)
+    }
+    const start = (targetPage - 1) * PAGE_SIZE
+    const items = all.slice(start, start + PAGE_SIZE)
+    return {
+      items,
+      page: targetPage,
+      pageSize: PAGE_SIZE,
+      total: all.length,
+      hasMore: start + PAGE_SIZE < all.length
+    }
+  }
+
   // ---------- 加载信息流 ----------
 
   async function loadPosts(targetPage: number, append = false) {
-    const res = await fetchPosts({
-      page: targetPage,
-      pageSize: PAGE_SIZE,
-      tag: filterTag.value || undefined,
-      sort: sort.value
-    })
+    const requestId = ++requestSeq
+    const filter = currentFilter()
+    let res: PagedResult<WallPost>
+
+    if (filterMode.value === 'favorites') {
+      const ids = [...bookmarkedIds.value].sort((a, b) => b - a)
+      if (!ids.length) {
+        // 没有收藏时不发请求，直接展示空态
+        posts.value = []
+        page.value = 1
+        total.value = 0
+        hasMore.value = false
+        return
+      }
+      res = await fetchBookmarkedPage(ids, targetPage, filter)
+    } else {
+      res = await fetchPosts({ ...filter, page: targetPage, pageSize: PAGE_SIZE })
+    }
+
+    if (requestId !== requestSeq) return
     if (append) {
       posts.value = [...posts.value, ...res.items]
     } else {
@@ -147,7 +247,12 @@ export function useWallPosts(deps: WallPostsDeps) {
       formContent.value = ''
       formImage.value = undefined
       liveHits.value = []
-      if (sort.value === 'latest' && !filterTag.value) {
+      const canPrepend =
+        sort.value === 'latest' &&
+        !filterTag.value &&
+        !searchQuery.value.trim() &&
+        filterMode.value === 'all'
+      if (canPrepend) {
         posts.value = [created, ...posts.value]
         total.value += 1
       } else {
@@ -187,6 +292,17 @@ export function useWallPosts(deps: WallPostsDeps) {
     }
   }
 
+  // ---------- 收藏 ----------
+
+  async function toggleBookmark(post: WallPost) {
+    const wasBookmarked = isBookmarked(post.id)
+    persistBookmark(post.id)
+    // 收藏视图里取消收藏后重新加载，保证列表、总数与分页一致
+    if (wasBookmarked && filterMode.value === 'favorites') {
+      await changeFilter()
+    }
+  }
+
   return {
     // 状态
     loadState,
@@ -197,7 +313,10 @@ export function useWallPosts(deps: WallPostsDeps) {
     loadingMore,
     filterTag,
     sort,
+    searchQuery,
+    filterMode,
     isLiked,
+    isBookmarked,
     // 发帖
     formTag,
     formContent,
@@ -213,7 +332,8 @@ export function useWallPosts(deps: WallPostsDeps) {
     onPickImage,
     removeImage,
     submitPost,
-    toggleLike
+    toggleLike,
+    toggleBookmark
   }
 }
 
